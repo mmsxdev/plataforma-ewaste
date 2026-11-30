@@ -109,7 +109,7 @@ Decifragem por quadrados sucessivos: 13²=169 ≡4; 13⁴≡16; 13⁸≡256≡36
 
 Checagem dos restos: 31·36=1116=20·55+16; 16·4=64=55+9; 9·13=117=2·55+7. Recuperamos m. Pela relação ed=1+2φ(n), o teorema de Euler para m coprimo a n também justifica m^ed ≡m. A prova geral de RSA não se limita a esta escolha coprima; este relatório demonstra este caso específico.
 
-Verificação reproduzível sem dados reais: `python -c "print(pow(7,3,55), pow(13,27,55), (3*27)%40)"` deve imprimir `13 7 1`. Registrar execução em testes.md; não confundir expectativa matemática com teste de segurança do aplicativo. Não há padding, tamanho de chave seguro, gestão de chaves ou codificação de mensagens neste exemplo.
+As contas também estão feitas à mão em Java, sem BigInteger nem biblioteca de criptografia: `RsaManual` (`src/main/java/br/com/ewaste/shared/cripto`) calcula o MDC por Euclides, o inverso pelo Euclides estendido e a potência modular por quadrados sucessivos, a mesma sequência 13², 13⁴, 13⁸ e 13¹⁶ usada acima. O teste `RsaManualTest.exemploDoRelatorioCifra7Em13EVoltaPara7` confere n = 55, d = 27, c = 13 e a volta para m = 7; outro teste cifra um texto letra por letra, o que mostra o limite do método: a mesma letra sempre vira o mesmo número. Registrar execução em testes.md; não confundir expectativa matemática com teste de segurança do aplicativo. Não há padding, tamanho de chave seguro, gestão de chaves ou codificação de mensagens neste exemplo.
 
 ## 4 Conclusão
 
