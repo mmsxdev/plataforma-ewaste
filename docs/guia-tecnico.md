@@ -40,22 +40,17 @@ Conferir `/actuator/health` nas duas portas. Isso não cria banco nem compila o 
 ```powershell
 .\mvnw.cmd -B spotless:check
 .\mvnw.cmd -B verify
-npm.cmd ci --prefix tools
-npm.cmd run browser:install --prefix tools
-npm.cmd test --prefix tools
-$env:PI_DEMO_CONFIRM = 'FICTICIO'
-npm.cmd run demo --prefix tools
 ```
 
-Comandos Java devem usar banco Testcontainers descartável, não o comum. Ferramentas Node são dependências de desenvolvimento pinadas em tools/package-lock.json; instalação/Chromium não dependem de ferramentas externas ao repositório. Opções de navegador, data e execução em [tools/README](../tools/README.md). Agendamento calculado 48h adiante em São Paulo; override só se for real e futuro. Cada rodada gera pasta única em `target/evidencias/`; não sobrescreve histórico.
+Comandos Java devem usar banco Testcontainers descartável, não o comum.
 
-O E2E de fechamento passou em 12/12 verificações com Playwright do projeto/Chromium gerenciado e banco isolado15432; JSON e PNG estão em docs/evidencias/fechamento-20261124. A regressão final passou em 331 testes Java (236 unitários + 95 IT), sem falhas/erros/pulos, com spotless:check aprovado; resumo atual em [testes](testes.md). Os totais anteriores permanecem históricos. Não alegar execução destes comandos apenas pela existência deste guia.
+O ensaio de ponta a ponta de 24/11 passou em 12/12 verificações com banco isolado na porta 15432; JSON e PNG estão em docs/evidencias/fechamento-20261124. A regressão final passou em 331 testes Java (236 unitários + 95 IT), sem falhas/erros/pulos, com spotless:check aprovado; resumo atual em [testes](testes.md). Os totais anteriores permanecem históricos. Não alegar execução destes comandos apenas pela existência deste guia.
 
 ## 5 Artefatos e integridade
 
-Diagramas: fontes `.puml` e PNG em docs/uml. Relatórios: fontes Markdown e PDFs em docs/pdf; `tools/gerar-relatorios.py --only banco-dados design-software` regenera só os afetados e mescla manifesto. Após estabilizar fontes e resultados, renderizar diagramas, exportar, conferir tipos SQL/PK/atributos, tabelas e cortes visualmente. Preservar EDII, Teoria, Administração e planilha se suas fontes não mudaram.
+Diagramas: fontes `.puml` e PNG em docs/uml. Relatórios: fontes Markdown e PDFs em docs/pdf, com o hash de cada fonte em docs/pdf/fontes-sha256.json. Após estabilizar fontes e resultados, renderizar diagramas, exportar, conferir tipos SQL/PK/atributos, tabelas e cortes visualmente. Preservar EDII, Teoria, Administração e planilha se suas fontes não mudaram.
 
-O manifesto SHA-256 detecta alterações nas fontes/diagramas incluídos; não é assinatura de autoria/aprovação docente. Evidências E2E antigas permanecem com data/escopo originais; a nova rodada usa pasta própria. RSA didático está no relatório de Teoria, separado de BCrypt e SHA-256 reais.
+O manifesto SHA-256 detecta alterações nas fontes/diagramas incluídos; não é assinatura de autoria/aprovação docente. Evidências E2E antigas permanecem com data/escopo originais; a nova rodada usa pasta própria. O RSA feito à mão (`RsaManual`) está no relatório de Teoria, separado de BCrypt e SHA-256 reais.
 
 ## 6 Demonstração técnica individual
 
