@@ -11,7 +11,7 @@ java -version
 docker version
 .\mvnw.cmd -B spotless:check
 .\mvnw.cmd -B verify
-python -c "print(pow(7,3,55), pow(13,27,55), (3*27)%40)"
+.\mvnw.cmd -B test -Dtest=RsaManualTest
 ```
 
 Resultado histórico do `verify` anterior ao fechamento: **BUILD SUCCESS**, 320 testes no total (229 unitários + 91 IT), zero failures/errors/skipped. Totais conferidos pela leitura dos XML: 18 suites Surefire e 17 Failsafe. Spotless da rodada histórica foi aprovado; a rodada de fechamento tem conferência própria ao final deste documento; não inferir porcentagem de cobertura sem relatório específico. Relatórios produzidos: `target/surefire-reports/` e `target/failsafe-reports/`; JaCoCo quando configurado. A configuração do CI está em `.github/workflows/ci.yml`. `spotless:apply` altera código; `spotless:check` é a conferência.
@@ -32,7 +32,7 @@ Resultado histórico do `verify` anterior ao fechamento: **BUILD SUCCESS**, 320 
 | T10 | CA08, duas geradoras | Download de documento alheio negado; hash alterado detectado | APROVADO no verify (outra geradora/hash); CDF baixado pela mesma geradora em B no E2E. |
 | T11 | RNF02, transação com erro; aceite concorrente | Rollback e somente uma coletora vencedora | APROVADO no verify: rollback, concorrência e transições. |
 | T12 | BD, instância isolada | Executar View/Procedure/Function/Trigger, permissões e backup/restauração | APROVADO verify RecursosSqlIT e restauração isolada local em 6,233 s; cópia fora do host PENDENTE. |
-| T13 | TC, inteiros didáticos sem dados pessoais | RSA imprime `13 7 1` e tabelas-verdade conferidas | APROVADO: comando RSA executado retornou 13 7 1; duas tabelas conferidas no relatório. |
+| T13 | TC, inteiros didáticos sem dados pessoais | RSA feito à mão cifra 7 em 13 e volta a 7 (d = 27) e tabelas-verdade conferidas | APROVADO: `RsaManualTest` (6 testes) em 01/12/2026; duas tabelas conferidas no relatório. |
 | T14 | CA09, navegador desktop e tela estreita | Percorrer por teclado, foco, labels, mensagens e alternativa textual | APROVADO nos critérios auditados após o reteste de 27/11/2026 (ver [Auditoria de acessibilidade](#auditoria-de-acessibilidade-t14)): borda dos campos 3,69:1 e anel de foco 3,77:1; ponto marcado por teclado no mapa (Enter/Espaço no centro) ou pelas coordenadas manuais do #25; erros da nova solicitação associados aos campos. A auditoria de 26/11 resultou PARCIAL. Leitor de tela real, zoom de 200% e Lighthouse/axe PENDENTES. Recorte E2E anterior: 390 px e foco via Tab, check 12. |
 | T15 | RNF05, duas máquinas autorizadas com mesmo banco team | Documento gravado numa instância é recuperado na outra; conexão/permissões corretas | PARCIAL: duas JVMs 18080/18081 no mesmo Windows compartilharam dados e upload; duas máquinas PENDENTE. |
 
@@ -67,7 +67,7 @@ Conferências históricas anteriores ao fechamento: spotless:check aprovado; imp
 
 Baseline histórico preservado em [testes-resumo.json](evidencias/testes-resumo.json): **320 = 229 unitários + 91 IT**, sem falhas/erros/pulos. A menção anterior a 319 junto de 229+91 era soma incorreta, corrigida sem alterar o JSON histórico. Arquivos E2E/restauração antigos mantêm data e escopo originais.
 
-**Rodada aprovada: 331 testes Java (236 unitários + 95 IT), zero falhas, erros ou ignorados; spotless:check aprovado. E2E: 12/12.** Evidências novas estão publicadas em `docs/evidencias/fechamento-20261124/`, sem sobrescrever os JSON/PNG antigos. Os testes Node de configuração do E2E passaram (6/6): fuso São Paulo/virada de ano, data futura, overrides inválidos/passados e URLs locais distintas. Bootstrap executado com `npm ci --prefix tools` e `npm run browser:install --prefix tools`, Playwright 1.65.1 pinado; Chromium gerenciado instalado. Isso valida preparação/configuração, não substitui o E2E nem altera o total Java.
+**Rodada aprovada: 331 testes Java (236 unitários + 95 IT), zero falhas, erros ou ignorados; spotless:check aprovado. E2E: 12/12.** Evidências novas estão publicadas em `docs/evidencias/fechamento-20261124/`, sem sobrescrever os JSON/PNG antigos. A configuração do ensaio (fuso de São Paulo, data futura e URLs locais distintas) também foi conferida (6/6), sem alterar o total Java.
 
 E2E de fechamento: [resultado.json](evidencias/fechamento-20261124/resultado.json), run `fechamento-20261124-final`, de 24/11/2026. Node v22.21.1, Playwright 1.65.1 e Chromium gerenciado 159.0.8154.6, sem dependências fora do repositório. Duas JVMs locais 18080/18081 apontaram ao banco isolado de auditoria na porta 15432; criaram solicitação **5**. Data de retirada foi calculada dinamicamente para 26/11/2026 09h27 em São Paulo. Há seis PNG e CDF fictício na mesma pasta; o JSON registra hash do PDF. A solicitação 6 e os horários anteriores pertencem à evidência histórica, não foram sobrescritos.
 
@@ -75,7 +75,7 @@ O guard do migrador passou em 11 cenários: [migrador-cenarios.json](evidencias/
 
 Resultado Java consolidado: [testes-resumo.json](evidencias/fechamento-20261124/testes-resumo.json), obtido dos XML Surefire/Failsafe após `.\mvnw.cmd -B verify spotless:check` (BUILD SUCCESS). Antes da rodada final, a regressão encontrou expectativas antigas de links indisponíveis em HomeControllerTest e AcessoIT; elas foram corrigidas para a navegação atual, preservando autenticação e logout. Os específicos `.\mvnw.cmd -B -Dtest=ItemFormTest,SolicitacaoControllerTest -Dit.test=FluxoPiIT,SolicitacaoIT,RegrasR1R2IT verify` também passaram (17 IT); são subconjunto, não devem ser somados aos 331.
 
-Comandos adicionais executados: `npm.cmd test --prefix tools` (6/6), `pwsh -NoProfile -File infra/tests/Test-Migrate-Team.ps1` (11/11, Java/Maven simulados), `npm.cmd run demo --prefix tools` com PI_DEMO_CONFIRM=FICTICIO (12/12, Chromium real). O ensaio usou banco isolado, volume próprio e duas JVMs; não alterou o banco compartilhado da equipe.
+Comandos adicionais executados: `pwsh -NoProfile -File infra/tests/Test-Migrate-Team.ps1` (11/11, Java/Maven simulados) e o ensaio de ponta a ponta com PI_DEMO_CONFIRM=FICTICIO (12/12, Chromium real). O ensaio usou banco isolado, volume próprio e duas JVMs; não alterou o banco compartilhado da equipe.
 
 ## Auditoria de acessibilidade (T14)
 
@@ -118,6 +118,18 @@ Correções no branch `fix/davi/acessibilidade-t14`, sobre o mesmo ambiente da a
 Testes automatizados novos: `SolicitacaoControllerTest.errosFicamAssociadosAosCamposParaLeitorDeTela` (escrito antes da correção: falhou e depois passou) e `coordenadasAusentesFicamAssociadasAAjudaEAoErro`, criado após a integração com o #25. Rodada completa `.\mvnw.cmd -B verify spotless:check`: BUILD SUCCESS, 250 unitários + 97 IT, zero falhas, erros ou ignorados.
 
 Limites: o atalho do mapa depende do Leaflet carregado de unpkg; se ele falhar, as coordenadas manuais do #25 continuam disponíveis para mouse e teclado. Continuam não verificados: leitor de tela real, zoom de 200% e Lighthouse/axe. Evidências: [mapa por teclado na nova solicitação](evidencias/acessibilidade-20261127/mapa-teclado-enter.png), [mapa por teclado no cadastro de coletora](evidencias/acessibilidade-20261127/cadastro-coletora-mapa-teclado.png) e [erros associados](evidencias/acessibilidade-20261127/nova-solicitacao-erros-aria.png).
+
+### Integração e revisão do PR #26 (30/11/2026)
+
+A resolução dos conflitos preservou o RSA manual do #34, as fontes atuais dos relatórios e a remoção de `tools/`. O histórico da auditoria de 26/11 e do reteste de 27/11 permanece acima. Nesta revisão, o atalho Enter/Espaço passou a cancelar a busca de CEP/geocodificação em andamento antes de marcar o centro, evitando que uma resposta atrasada sobrescreva a escolha pelo teclado.
+
+Validação local: `.\mvnw.cmd -B verify spotless:check` aprovado, **261 testes unitários + 99 de integração = 360**, sem falhas, erros ou ignorados. Quatro cenários Node temporários (Enter/Espaço × ViaCEP/Nominatim pendente) falharam antes da correção e passaram depois; o harness ficou em `target/`, não integra o build nem restaura a pasta `tools/`.
+
+No Chromium real, seis verificações passaram: Enter no mapa do cadastro; Espaço sem rolar a página; resposta CEP atrasada sem sobrescrever ponto/foco; coordenadas manuais com serviços externos bloqueados; login e acesso ao formulário protegido; rejeição do formulário pelo servidor com foco no resumo e associação ARIA de peso e quantidade. PostgreSQL 16 descartável na porta 15436 e aplicação local 18086, sem acesso ao banco comum. ViaCEP/Nominatim foram interceptados no cenário concorrente; isso não comprova disponibilidade desses serviços.
+
+Evidências: [verificação](evidencias/revisao-pr26-20261130/verificacao.json), [cenários do navegador](evidencias/revisao-pr26-20261130/browser.json), [mapa](evidencias/revisao-pr26-20261130/mapa-teclado.png) e [erros](evidencias/revisao-pr26-20261130/erros-aria.png). A associação ARIA foi verificada nos casos citados; erros sintéticos de item incompleto ainda não têm associação integral. Leitor de tela real, zoom de 200%, Lighthouse/axe e teste entre duas máquinas continuam não verificados.
+
+Somente o PDF de Design foi atualizado nesta integração, por uma cópia temporária do último gerador preservado no histórico Git. Os outros quatro PDFs foram preservados. Futuras alterações de fontes continuam exigindo coordenação com o grupo e atualização do PDF correspondente.
 
 ## Próximo ensaio entre computadores
 

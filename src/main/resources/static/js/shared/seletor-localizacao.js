@@ -75,6 +75,7 @@
     container.addEventListener('keydown', (evento) => {
       if (evento.target !== container || (evento.key !== 'Enter' && evento.key !== ' ')) return;
       evento.preventDefault();
+      cancelarBusca();
       const centro = mapa.getCenter();
       definirCoordenadas(centro.lat, centro.lng);
       marcar(centro); informar('Localização marcada no centro do mapa. Confira o endereço informado.');
