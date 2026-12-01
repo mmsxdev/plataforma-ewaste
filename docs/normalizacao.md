@@ -36,4 +36,4 @@ O PR #23 de Davi, commit `5971031`, acrescentou a referência de Luciano Lima, *
 
 ## Reprodução
 
-`python -B -X utf8 tools/gerar-relatorios.py` atualiza os cinco relatórios. O seletor `--only` preserva relatórios não selecionados; mudanças comuns nas capas ou no formato exigem regenerar os cinco. O sumário usa múltiplas passagens do ReportLab; páginas não são digitadas manualmente. Fontes, diagramas e gerador têm hashes no manifesto em docs/pdf/fontes-sha256.json.
+Os cinco relatórios foram gerados a partir dos Markdown de docs/ na revisão final de 01/12/2026. O sumário tem as páginas calculadas na geração, não digitadas à mão. Fontes e diagramas têm hashes no manifesto em docs/pdf/fontes-sha256.json.

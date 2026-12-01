@@ -8,10 +8,10 @@ Módulos `solicitacao` e `roteamento`, rotas `/geradora/solicitacoes` e `/coleto
 2. Depois do commit, `RoteamentoListener` recebe `SolicitacaoCriadaEvent` (AFTER_COMMIT, transação própria). `FiltroRegiao` escolhe as coletoras homologadas cujo raio alcança o local, da mais perto para a mais longe; distância igual ao raio entra. Cada uma recebe um alerta. Sem nenhuma, a geradora vê "Nenhuma coletora apta na sua região".
 3. Quando uma coletora é aprovada depois, `AlertaAoHomologar` gera alertas retroativos das solicitações ABERTAS dentro do raio dela.
 4. A coletora alertada vê a oportunidade em `/coletora/oportunidades` e aceita. O aceite é um único `UPDATE ... WHERE id = :id AND status = 'ABERTA'`: retorna 1 para quem venceu e 0 para quem chegou depois. O banco garante que só uma coletora assume, sem trava na aplicação.
-5. A vencedora agenda e pode reagendar a retirada. Daí em diante o módulo `rastreio` (Dev 4) registra coleta e destinação, usando `TransicaoSolicitacao`.
-6. Todo status passa por `TransicoesSolicitacao`: ABERTA → ACEITA → AGENDADA → COLETADA → CONCLUIDA, e ABERTA → CANCELADA ou EXPIRADA. Qualquer outra transição lança `TransicaoInvalidaException`.
+5. A vencedora agenda e pode reagendar a retirada. Reagendar altera a data e mantém AGENDADA, sem criar uma transição AGENDADA → AGENDADA. Daí em diante o módulo `rastreio` (Dev 4) registra coleta e destinação, usando `TransicaoSolicitacao`.
+6. As transições feitas pela entidade passam por `TransicoesSolicitacao`; o aceite aplica a mesma regra diretamente no `WHERE` do UPDATE atômico. O fluxo implementado é ABERTA → ACEITA → AGENDADA → COLETADA → CONCLUIDA. ABERTA → CANCELADA ou EXPIRADA estão previstas na máquina de estados, sem tela ou rotina que as dispare no protótipo. Uma transição proibida pela entidade lança `TransicaoInvalidaException`; no aceite concorrente, a atualização que retorna 0 é recusada pelo serviço.
 
-A geradora edita descrição e identificação dos itens somente enquanto a solicitação está ABERTA; depois do aceite a edição devolve HTTP 409.
+A geradora edita descrição e identificação dos itens somente enquanto a solicitação está ABERTA. Depois do aceite, abrir a tela de edição (GET) devolve HTTP 409; um POST feito de uma tela já aberta é recusado com mensagem no formulário (HTTP 200), sem alterar os dados.
 
 ## Roteiro manual
 
@@ -27,7 +27,7 @@ A geradora edita descrição e identificação dos itens somente enquanto a soli
 `./mvnw verify` executa, com PostgreSQL real:
 
 - `AceiteConcorrenteIT`: duas coletoras aceitam ao mesmo tempo e exatamente uma vence (T11).
-- `RegrasR1R2IT`: regras lógicas definidas no próprio teste, R1 (b ∧ h) → c, toda coletora apta no raio é alertada, e R2 (c ∧ d) → i, a alertada que aceita inicia o rastreio.
+- `RegrasR1R2IT`: R1 (b ∧ h) → c verifica que toda coletora apta no raio é alertada. Os cenários negativos cobrem também a regra adicional de exclusão c → h; ela não decorre apenas da implicação R1. R2 (c ∧ d) → i verifica que a coletora alertada que aceita publica `SolicitacaoAceitaEvent` (i), gatilho do rastreio. O teste sem alerta verifica a pré-condição própria d → c, não a contrapositiva de R2. O segundo trecho, evento → ACEITA persistida no histórico, é verificado separadamente em `FluxoRastreioIT.eventosAutomaticosEntramNaLinhaDoTempoUmaVez`.
 - `RoteamentoIT`, `FiltroRegiaoTest` e `AlertaAoHomologarTest`: raio, ordem por distância e alertas retroativos.
 - `SolicitacaoIT`, `OportunidadeIT`, `AgendamentoIT` e `FluxoPiIT`: criação, propriedade, oportunidades, agendamento e fluxo completo.
 - `TransicoesSolicitacaoTest` e `TransicaoSolicitacaoServiceTest`: máquina de estados.
@@ -50,6 +50,6 @@ Pull requests de autoria de Davi Fraga no repositório, com data de integração
 | #16 | 10/11/2026 | Integração de aceite e agendamento e seed de demonstração |
 | #23 | fechado em 27/11/2026 | Referências ABNT do relatório de Estrutura de Dados II; commit incorporado pelo #25 |
 | #26 | em revisão | Auditoria de acessibilidade T14 (RF09) |
-| #28 | em revisão | Correções da auditoria T14 e reteste |
+| #28 | integrado na branch do #26; aguardando `main` | Correções da auditoria T14 e reteste |
 
 Revisão cruzada prevista em [equipe.md](equipe.md): com Guilherme, transições, histórico e rejeições. Roteiro de estudo e da apresentação: [roteiro-davi.md](roteiro-davi.md).
