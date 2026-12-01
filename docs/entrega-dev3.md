@@ -49,7 +49,7 @@ Pull requests de autoria de Davi Fraga no repositório, com data de integração
 | #11 | 10/11/2026 | Roteamento por raio ao criar a solicitação |
 | #16 | 10/11/2026 | Integração de aceite e agendamento e seed de demonstração |
 | #23 | fechado em 27/11/2026 | Referências ABNT do relatório de Estrutura de Dados II; commit incorporado pelo #25 |
-| #26 | em revisão | Auditoria de acessibilidade T14 (RF09) |
-| #28 | integrado na branch do #26; aguardando `main` | Correções da auditoria T14 e reteste |
+| #26 | 01/12/2026 | Auditoria de acessibilidade T14 (RF09), integrada junto com as correções do #28 |
+| #28 | 01/12/2026, pelo #26 | Correções da auditoria T14 e reteste |
 
 Revisão cruzada prevista em [equipe.md](equipe.md): com Guilherme, transições, histórico e rejeições. Roteiro de estudo e da apresentação: [roteiro-davi.md](roteiro-davi.md).
