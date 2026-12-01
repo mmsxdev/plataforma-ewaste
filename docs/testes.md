@@ -33,7 +33,7 @@ Resultado histórico do `verify` anterior ao fechamento: **BUILD SUCCESS**, 320 
 | T11 | RNF02, transação com erro; aceite concorrente | Rollback e somente uma coletora vencedora | APROVADO no verify: rollback, concorrência e transições. |
 | T12 | BD, instância isolada | Executar View/Procedure/Function/Trigger, permissões e backup/restauração | APROVADO verify RecursosSqlIT e restauração isolada local em 6,233 s; cópia fora do host PENDENTE. |
 | T13 | TC, inteiros didáticos sem dados pessoais | RSA feito à mão cifra 7 em 13 e volta a 7 (d = 27) e tabelas-verdade conferidas | APROVADO: `RsaManualTest` (6 testes) em 01/12/2026; duas tabelas conferidas no relatório. |
-| T14 | CA09, navegador desktop e tela estreita | Percorrer por teclado, foco, labels, mensagens e alternativa textual | APROVADO no recorte E2E: viewport 390 px e foco via Tab, check 12; auditoria completa de acessibilidade NÃO realizada. |
+| T14 | CA09, navegador desktop e tela estreita | Percorrer por teclado, foco, labels, mensagens e alternativa textual | APROVADO nos critérios auditados após o reteste de 27/11/2026 (ver [Auditoria de acessibilidade](#auditoria-de-acessibilidade-t14)): borda dos campos 3,69:1 e anel de foco 3,77:1; ponto marcado por teclado no mapa (Enter/Espaço no centro) ou pelas coordenadas manuais do #25; erros da nova solicitação associados aos campos. A auditoria de 26/11 resultou PARCIAL. Leitor de tela real, zoom de 200% e Lighthouse/axe PENDENTES. Recorte E2E anterior: 390 px e foco via Tab, check 12. |
 | T15 | RNF05, duas máquinas autorizadas com mesmo banco team | Documento gravado numa instância é recuperado na outra; conexão/permissões corretas | PARCIAL: duas JVMs 18080/18081 no mesmo Windows compartilharam dados e upload; duas máquinas PENDENTE. |
 
 Testes Java referenciados são relativos a `src/test/java/br/com/ewaste/`. Usar dados integralmente fictícios; revisar massas legadas antes de demonstração, especialmente CNPJ que pode coincidir com organização real. Não coletar dados pessoais reais de colegas para comprovar os casos.
@@ -46,6 +46,8 @@ Testes Java referenciados são relativos a `src/test/java/br/com/ewaste/`. Usar 
 | 24/11/2026 / execução coordenada pelo líder | Chrome headless, duas instâncias team 18080/18081 no mesmo Windows | 12/12 checks, sucesso e rejeição, dados/arquivos compartilhados | [e2e-duas-instancias.json](evidencias/e2e-duas-instancias.json) e seis PNG |
 | 24/11/2026 / execução coordenada pelo líder | Backup-Team.ps1 + Test-Restore.ps1, banco novo isolado preservado | 19 tabelas incluindo flyway_schema_history; 3 arquivos / 19422 bytes; 6,233 s | [restauracao-resumo.json](evidencias/restauracao-resumo.json) |
 | 24/11/2026 / execução coordenada pelo líder | Python pow para RSA didático | 13 7 1 | Cálculos reproduzíveis em teoria-computacao.md |
+| 26/11/2026 / Davi Fraga | Auditoria T14: perfil dev, PostgreSQL descartável, Chromium automatizado 1366 px e 390 px | PARCIAL: 3 critérios por tela; 2 falhas de contraste de componente e 1 limite de teclado no mapa | [Auditoria de acessibilidade](#auditoria-de-acessibilidade-t14) e PNG em evidencias/acessibilidade-20261126/ |
+| 27/11/2026 / Davi Fraga | Reteste T14 após correções: `.\mvnw.cmd -B verify spotless:check` e o mesmo ambiente da auditoria | BUILD SUCCESS, 250 unitários + 97 IT, zero falhas; contraste, mapa por teclado e erros associados aprovados | [Reteste](#reteste-após-correções-27112026) e PNG em evidencias/acessibilidade-20261127/ |
 
 ## Roteiro individual
 
@@ -74,6 +76,60 @@ O guard do migrador passou em 11 cenários: [migrador-cenarios.json](evidencias/
 Resultado Java consolidado: [testes-resumo.json](evidencias/fechamento-20261124/testes-resumo.json), obtido dos XML Surefire/Failsafe após `.\mvnw.cmd -B verify spotless:check` (BUILD SUCCESS). Antes da rodada final, a regressão encontrou expectativas antigas de links indisponíveis em HomeControllerTest e AcessoIT; elas foram corrigidas para a navegação atual, preservando autenticação e logout. Os específicos `.\mvnw.cmd -B -Dtest=ItemFormTest,SolicitacaoControllerTest -Dit.test=FluxoPiIT,SolicitacaoIT,RegrasR1R2IT verify` também passaram (17 IT); são subconjunto, não devem ser somados aos 331.
 
 Comandos adicionais executados: `pwsh -NoProfile -File infra/tests/Test-Migrate-Team.ps1` (11/11, Java/Maven simulados) e o ensaio de ponta a ponta com PI_DEMO_CONFIRM=FICTICIO (12/12, Chromium real). O ensaio usou banco isolado, volume próprio e duas JVMs; não alterou o banco compartilhado da equipe.
+
+## Auditoria de acessibilidade (T14)
+
+Execução de 26/11/2026 por Davi Fraga, referente a RF09/CA09 e RNF03. Escopo: telas de cadastro (geradora e coletora), nova solicitação e oportunidades (lista e detalhe). Critérios: contraste, rótulos dos campos e navegação somente por teclado. Referência: WCAG 2.1, nível AA, critérios 1.4.3 (texto, 4,5:1 ou 3:1 para texto grande), 1.4.11 (componentes e estados, 3:1), 1.3.1/3.3.2 (rótulos), 2.1.1/2.1.2 (teclado, sem armadilha) e 2.4.7 (foco visível). **O resultado não é declaração de conformidade WCAG.**
+
+Ambiente: branch `feat/felipe/cep-mapa` (telas com CEP/mapa), perfil dev com seeds fictícios, PostgreSQL 16 descartável em container próprio (porta 55432), sem uso do banco compartilhado. Contas `geradora@teste.com` e `coletora@teste.com` do seed. Chromium automatizado (Playwright) em 1366×900 e 390×844. Contraste calculado pela fórmula de luminância relativa da WCAG sobre as cores computadas; teclado percorrido com Tab, registrando elemento focado, indicador de foco e repetição de foco.
+
+| Tela | Contraste | Rótulos | Teclado |
+| --- | --- | --- | --- |
+| Cadastro geradora | Texto: 37 elementos, nenhuma falha. **Borda dos campos `#9bad9e` sobre `#ffffff`: 2,37:1 (falha 1.4.11).** | 10/10 campos com `<label for>`; CEP e senha com `aria-describedby` existente. | 21 paradas, ordem visual, foco visível em todas, sem armadilha; o mapa ocupa 5 paradas e libera o foco. |
+| Cadastro coletora | Texto: 41 elementos, nenhuma falha. Mesma falha de borda (2,37:1). | 11/11 campos com `<label for>`, incluindo raio de atendimento. | 22 paradas, mesmo resultado. CEP digitado por teclado preencheu endereço, cidade, UF e coordenadas e moveu o foco para Endereço. |
+| Nova solicitação | Texto: 57 elementos, nenhuma falha; mensagens de erro 8,16:1. **Borda dos campos sobre `#f5f7f3`: 2,20:1; anel de foco `#c28b20`: 2,78:1 (falhas 1.4.11).** | 20/20 campos com `<label>`, inclusive os itens dinâmicos (`itens0…itens2`). | 33 paradas, ciclo completo, foco visível. Envio sem localização é bloqueado com mensagem em `role="status"` e foco no CEP. |
+| Oportunidades (lista e detalhe) | Texto: 21 elementos, nenhuma falha. | Sem campos de formulário; links e botões com texto descritivo ("Ver e aceitar", "Aceitar esta coleta"). | 8 paradas na lista e 8 no detalhe; botão de aceite alcançável e acionável por teclado. |
+
+Em 390 px nenhuma das telas apresentou rolagem horizontal. Botões de estilo suave ("Localizar pelo CEP", "Sair") têm fundo próximo ao da página, mas o texto identifica o componente e tem contraste suficiente; registrados como observação, não como falha.
+
+**Limite de teclado no mapa.** O mapa recebe foco e permite deslocamento, mas a marcação do ponto exato ocorre somente por clique. A alternativa sem mouse é a busca pelo CEP, que depende de serviços externos (ViaCEP, Nominatim e Leaflet via unpkg). Se o CEP não for encontrado ou esses serviços estiverem indisponíveis, latitude e longitude ficam vazias, os campos estão ocultos e o servidor as exige: usuário apenas de teclado não conclui o cadastro nem a solicitação nesse caso.
+
+**Mensagens de erro.** Os textos são claros e ficam junto do campo. Na nova solicitação, porém, o resumo "Revise os campos destacados abaixo" não usa `role="alert"`, os campos inválidos não recebem `aria-invalid` nem `aria-describedby` apontando para a mensagem, e o foco volta ao início da página após o envio. O cadastro usa resumo com `role="alert"`.
+
+Recomendações da auditoria de 26/11 (implementadas em 27/11, ver [reteste](#reteste-após-correções-27112026)):
+
+1. Escurecer a borda dos campos e a cor do anel de foco até pelo menos 3:1 contra `#ffffff` e `#f5f7f3`.
+2. Oferecer alternativa por teclado à marcação no mapa, por exemplo campos de latitude/longitude visíveis quando o CEP falhar ou marcação do centro do mapa por tecla.
+3. Na nova solicitação, aplicar `role="alert"` ao resumo, `aria-invalid` e `aria-describedby` aos campos com erro e mover o foco para o resumo após o envio.
+
+Não verificados: leitor de tela real (NVDA/VoiceOver), ampliação de 200%/reflow além de 390 px, demais telas do sistema e ferramentas automáticas como Lighthouse/axe. Evidências: [cadastro geradora](evidencias/acessibilidade-20261126/cadastro-geradora-desktop.png) ([390 px](evidencias/acessibilidade-20261126/cadastro-geradora-390px.png)), [cadastro coletora](evidencias/acessibilidade-20261126/cadastro-coletora-desktop.png) ([390 px](evidencias/acessibilidade-20261126/cadastro-coletora-390px.png), [CEP por teclado](evidencias/acessibilidade-20261126/cadastro-coletora-cep-teclado.png)), [nova solicitação](evidencias/acessibilidade-20261126/nova-solicitacao-desktop.png) ([390 px](evidencias/acessibilidade-20261126/nova-solicitacao-390px.png), [sem localização](evidencias/acessibilidade-20261126/nova-solicitacao-erro-sem-mapa.png), [erros do servidor](evidencias/acessibilidade-20261126/nova-solicitacao-erros.png)), [oportunidades](evidencias/acessibilidade-20261126/oportunidades-desktop.png) ([390 px](evidencias/acessibilidade-20261126/oportunidades-390px.png)) e [detalhe](evidencias/acessibilidade-20261126/oportunidade-detalhe-desktop.png).
+
+### Reteste após correções (27/11/2026)
+
+Correções no branch `fix/davi/acessibilidade-t14`, sobre o mesmo ambiente da auditoria (perfil dev, PostgreSQL descartável, Chromium automatizado a 1366 px):
+
+| Achado de 26/11 | Correção | Resultado do reteste |
+| --- | --- | --- |
+| Borda dos campos 2,37:1 / 2,20:1 | `app.css`: borda de `input`, `select` e `.map` de `#9bad9e` para `#6f8574` | 3,97:1 sobre `#ffffff` e 3,69:1 sobre `#f5f7f3`: **aprovado** (1.4.11) |
+| Anel de foco 2,78:1 | `app.css`: `:focus-visible` de `#c28b20` para `#a87410` | 4,06:1 sobre branco, 3,77:1 sobre a página e 3,42:1 sobre `#e4eee5`: **aprovado** (1.4.11/2.4.7) |
+| Mapa sem alternativa por teclado | O #25 (Miguel) passou a oferecer latitude/longitude manuais em `<details>`, abertos quando CEP, geocodificação ou mapa falham. Complemento deste reteste em `seletor-localizacao.js`: com o mapa em foco, Enter ou Espaço marca o centro; `app.css` mostra uma mira no centro enquanto o mapa tem foco; ajuda das duas telas cita o atalho | Nova solicitação e cadastro de coletora: Tab até o mapa, setas e `+` para posicionar, Enter preencheu latitude/longitude, exibiu o marcador e anunciou o status; Espaço também marcou sem rolar a página; o raio da coletora foi desenhado. Não depende mais do CEP: **aprovado** (2.1.1) |
+| Erros da nova solicitação sem associação | `nova.html`: resumo com `role="alert"` e `tabindex="-1"`, campos com erro recebem `aria-invalid="true"` e `aria-describedby` para a mensagem; `validar-itens.js` move o foco ao resumo | Envio com peso 0 e quantidade 0: foco no resumo, `aria-invalid` e `aria-describedby` somente em `pesoEstimadoKg` e `itens0.quantidade`, mensagens localizadas pelo id; localização marcada mantida. Latitude/longitude manuais sem valor recebem `aria-describedby` com a ajuda e o erro: **aprovado** (3.3.1/1.3.1) |
+
+Testes automatizados novos: `SolicitacaoControllerTest.errosFicamAssociadosAosCamposParaLeitorDeTela` (escrito antes da correção: falhou e depois passou) e `coordenadasAusentesFicamAssociadasAAjudaEAoErro`, criado após a integração com o #25. Rodada completa `.\mvnw.cmd -B verify spotless:check`: BUILD SUCCESS, 250 unitários + 97 IT, zero falhas, erros ou ignorados.
+
+Limites: o atalho do mapa depende do Leaflet carregado de unpkg; se ele falhar, as coordenadas manuais do #25 continuam disponíveis para mouse e teclado. Continuam não verificados: leitor de tela real, zoom de 200% e Lighthouse/axe. Evidências: [mapa por teclado na nova solicitação](evidencias/acessibilidade-20261127/mapa-teclado-enter.png), [mapa por teclado no cadastro de coletora](evidencias/acessibilidade-20261127/cadastro-coletora-mapa-teclado.png) e [erros associados](evidencias/acessibilidade-20261127/nova-solicitacao-erros-aria.png).
+
+### Integração e revisão do PR #26 (30/11/2026)
+
+A resolução dos conflitos preservou o RSA manual do #34, as fontes atuais dos relatórios e a remoção de `tools/`. O histórico da auditoria de 26/11 e do reteste de 27/11 permanece acima. Nesta revisão, o atalho Enter/Espaço passou a cancelar a busca de CEP/geocodificação em andamento antes de marcar o centro, evitando que uma resposta atrasada sobrescreva a escolha pelo teclado.
+
+Validação local: `.\mvnw.cmd -B verify spotless:check` aprovado, **261 testes unitários + 99 de integração = 360**, sem falhas, erros ou ignorados. Quatro cenários Node temporários (Enter/Espaço × ViaCEP/Nominatim pendente) falharam antes da correção e passaram depois; o harness ficou em `target/`, não integra o build nem restaura a pasta `tools/`.
+
+No Chromium real, seis verificações passaram: Enter no mapa do cadastro; Espaço sem rolar a página; resposta CEP atrasada sem sobrescrever ponto/foco; coordenadas manuais com serviços externos bloqueados; login e acesso ao formulário protegido; rejeição do formulário pelo servidor com foco no resumo e associação ARIA de peso e quantidade. PostgreSQL 16 descartável na porta 15436 e aplicação local 18086, sem acesso ao banco comum. ViaCEP/Nominatim foram interceptados no cenário concorrente; isso não comprova disponibilidade desses serviços.
+
+Evidências: [verificação](evidencias/revisao-pr26-20261130/verificacao.json), [cenários do navegador](evidencias/revisao-pr26-20261130/browser.json), [mapa](evidencias/revisao-pr26-20261130/mapa-teclado.png) e [erros](evidencias/revisao-pr26-20261130/erros-aria.png). A associação ARIA foi verificada nos casos citados; erros sintéticos de item incompleto ainda não têm associação integral. Leitor de tela real, zoom de 200%, Lighthouse/axe e teste entre duas máquinas continuam não verificados.
+
+Somente o PDF de Design foi atualizado nesta integração, por uma cópia temporária do último gerador preservado no histórico Git. Os outros quatro PDFs foram preservados. Futuras alterações de fontes continuam exigindo coordenação com o grupo e atualização do PDF correspondente.
 
 ## Próximo ensaio entre computadores
 

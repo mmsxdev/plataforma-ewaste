@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "name": "Cadastro: Enter marca centro no Leaflet real",
+      "passed": true
+    },
+    {
+      "name": "Espaco marca centro sem rolar pagina",
+      "passed": true
+    },
+    {
+      "name": "CEP atrasado nao sobrescreve ponto escolhido por teclado",
+      "passed": true
+    },
+    {
+      "name": "Falha externa abre alternativa de coordenadas manuais",
+      "passed": true
+    },
+    {
+      "name": "Login e formulario protegido acessiveis",
+      "passed": true
+    },
+    {
+      "name": "Rejeicao pelo servidor: foco no resumo e erros ARIA de peso e quantidade",
+      "passed": true
+    }
+  ],
+  "passed": 6
+}

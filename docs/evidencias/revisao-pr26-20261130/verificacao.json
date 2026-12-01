@@ -1,0 +1,42 @@
+{
+  "data_local": "2026-11-30",
+  "base_main": "5d8409ca2d94a1d98fd593d3eeaf1d93d5c52de2",
+  "comando_java": ".\\mvnw.cmd -B verify spotless:check",
+  "java": {
+    "unitarios": 261,
+    "integracao": 99,
+    "falhas": 0,
+    "erros": 0,
+    "ignorados": 0,
+    "spotless": "aprovado"
+  },
+  "js_regressao": {
+    "comando": "node --test target/review-t14/localizacao-teclado.test.mjs",
+    "harness": "temporario, ignorado pelo Git; nao integra o build",
+    "casos": "Enter/Espaco x ViaCEP/Nominatim atrasado, inclusive resposta ignorando abort",
+    "antes": {
+      "aprovados": 0,
+      "falhas": 4
+    },
+    "depois": {
+      "aprovados": 4,
+      "falhas": 0
+    },
+    "harness_sha256": "db74c09b346b84473eb0323343be421766d174b8f67e81998ce65fb3a1249afa"
+  },
+  "navegador": {
+    "motor": "Chromium real/Playwright local previamente instalado",
+    "checks_aprovados": 6,
+    "banco": "PostgreSQL 16 descartavel em 127.0.0.1:15436, criado para esta revisao",
+    "aplicacao": "127.0.0.1:18086, perfil dev, somente dados ficticios",
+    "servicos_externos": "Leaflet carregado; ViaCEP/Nominatim interceptados no cenario de resposta atrasada; bloqueio externo no cenario de fallback"
+  },
+  "pdf": {
+    "escopo": "Somente Design de Software regenerado por copia temporaria do gerador historico; tools/ permanece removida"
+  },
+  "limites": [
+    "Leitor de tela real, zoom de 200% e Lighthouse/axe nao verificados.",
+    "Associacao ARIA retestada para peso/quantidade/coordenadas; erros sinteticos de item incompleto nao estao integralmente associados.",
+    "Ensaio entre duas maquinas nao realizado."
+  ]
+}
