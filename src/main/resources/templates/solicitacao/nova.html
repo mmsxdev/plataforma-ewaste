@@ -11,17 +11,20 @@
       <p class="error-box" role="alert" tabindex="-1" th:if="${#fields.hasErrors('*')}">Revise os campos destacados abaixo.</p>
 
       <div th:if="${#fields.hasGlobalErrors()}" class="error-box" role="alert"><p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p></div>
+      <p class="dica" id="envio-ajuda">Preencha os equipamentos e os dados da coleta antes de enviar.</p>
+      <button type="submit" aria-describedby="envio-ajuda">Criar solicitação</button>
       <input type="hidden" th:field="*{pontoDescarteId}">
       <p th:if="${form.pontoDescarteId != null}" th:text="|Ponto de coleta selecionado: nº ${form.pontoDescarteId}. Informe o endereço de origem para a retirada.|"></p>
       <p><a th:href="@{/mapa}">Consultar pontos e categorias aceitas</a></p>
-      <h2>Resíduos</h2>
-      <label for="descricao">Descrição (opcional)</label>
+      <h2>Dados da solicitação</h2>
+      <p>Reúna nesta solicitação os equipamentos que serão retirados no mesmo local.</p>
+      <label for="descricao">Descrição da coleta (opcional)</label>
       <input type="text" th:field="*{descricao}" th:aria-invalid="${#fields.hasErrors('descricao')} ? 'true'" th:aria-describedby="${#fields.hasErrors('descricao')} ? 'descricao-erro'" placeholder="Ex.: computadores e HDs do antigo datacenter">
       <span class="erro" id="descricao-erro" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}"></span>
 
       <div class="form-grid">
         <div>
-          <label for="pesoEstimadoKg">Peso total estimado (kg)</label>
+          <label for="pesoEstimadoKg">Peso total estimado da coleta (kg)</label>
           <input type="number" step="0.01" min="0.01" th:field="*{pesoEstimadoKg}" th:aria-invalid="${#fields.hasErrors('pesoEstimadoKg')} ? 'true'" th:aria-describedby="${#fields.hasErrors('pesoEstimadoKg')} ? 'pesoEstimadoKg-erro'" required>
           <span class="erro" id="pesoEstimadoKg-erro" th:if="${#fields.hasErrors('pesoEstimadoKg')}" th:errors="*{pesoEstimadoKg}"></span>
         </div>
@@ -36,29 +39,37 @@
         </div>
       </div>
 
-      <h2 class="secao">Itens</h2>
-      <p class="dica">Preencha pelo menos um item, com identificação, tipo, quantidade e peso. Linhas totalmente em branco são ignoradas.</p>
-      <div class="itens-form" th:each="item, st : *{itens}">
-        <div><label th:for="|itens${st.index}.identificacao|">Identificação do equipamento</label><input th:field="*{itens[__${st.index}__].identificacao}" th:aria-invalid="${#fields.hasErrors('itens[__${st.index}__].identificacao')} ? 'true'" th:aria-describedby="${#fields.hasErrors('itens[__${st.index}__].identificacao')} ? 'itens__${st.index}__.identificacao-erro'" maxlength="150" placeholder="Ex.: notebook para reciclagem"><span class="erro" th:id="|itens${st.index}.identificacao-erro|" th:errors="*{itens[__${st.index}__].identificacao}"></span></div>
+      <h2 class="secao">Equipamentos para descarte</h2>
+      <p class="dica">Adicione uma linha para cada equipamento ou grupo de equipamentos iguais, e não para as peças de um equipamento. Ex.: smartphones (Telefonia); tablets, impressoras, scanners e monitores (Informática). Informe o peso de todas as unidades da linha. Linhas totalmente em branco são ignoradas. Até 20 linhas por solicitação.</p>
+      <div id="equipamentos" data-max-equipamentos="20">
+      <fieldset class="itens-form" th:each="item, st : *{itens}" th:aria-describedby="${#fields.hasErrors('itens[__${st.index}__].completo')} ? 'itens__${st.index}__.completo-erro'">
+        <legend th:text="|Equipamento ou grupo ${st.count}|">Equipamento ou grupo 1</legend>
+        <div><label th:for="|itens${st.index}.identificacao|">Equipamento ou grupo do mesmo tipo</label><input th:field="*{itens[__${st.index}__].identificacao}" th:aria-invalid="${#fields.hasErrors('itens[__${st.index}__].identificacao')} ? 'true'" th:aria-describedby="${#fields.hasErrors('itens[__${st.index}__].identificacao')} ? 'itens__${st.index}__.identificacao-erro'" maxlength="150" placeholder="Ex.: smartphones do escritório"><span class="erro" th:id="|itens${st.index}.identificacao-erro|" th:errors="*{itens[__${st.index}__].identificacao}"></span></div>
         <div>
-          <label th:for="|itens${st.index}.tipoResiduo|">Tipo de resíduo</label>
-          <select th:field="*{itens[__${st.index}__].tipoResiduo}">
+          <label th:for="|itens${st.index}.tipoResiduo|">Categoria</label>
+          <select th:field="*{itens[__${st.index}__].tipoResiduo}" th:aria-invalid="${#fields.hasErrors('itens[__${st.index}__].tipoResiduo')} ? 'true'" th:aria-describedby="${#fields.hasErrors('itens[__${st.index}__].tipoResiduo')} ? 'itens__${st.index}__.tipoResiduo-erro'">
             <option value="">Selecione</option>
             <option th:each="t : ${tiposResiduo}" th:value="${t}" th:text="${t.descricao}">Informática</option>
           </select>
+          <span class="erro" th:id="|itens${st.index}.tipoResiduo-erro|" th:errors="*{itens[__${st.index}__].tipoResiduo}"></span>
         </div>
         <div>
-          <label th:for="|itens${st.index}.quantidade|">Quantidade</label>
-          <input type="number" min="1" th:field="*{itens[__${st.index}__].quantidade}" th:aria-invalid="${#fields.hasErrors('itens[__${st.index}__].quantidade')} ? 'true'" th:aria-describedby="${#fields.hasErrors('itens[__${st.index}__].quantidade')} ? 'itens__${st.index}__.quantidade-erro'">
+          <label th:for="|itens${st.index}.quantidade|">Quantidade de unidades</label>
+          <input type="number" th:type="${#fields.hasErrors('itens[__${st.index}__].quantidade')} ? 'text' : 'number'" inputmode="decimal" min="1" th:field="*{itens[__${st.index}__].quantidade}" th:aria-invalid="${#fields.hasErrors('itens[__${st.index}__].quantidade')} ? 'true'" th:aria-describedby="${#fields.hasErrors('itens[__${st.index}__].quantidade')} ? 'itens__${st.index}__.quantidade-erro'">
           <span class="erro" th:id="|itens${st.index}.quantidade-erro|" th:if="${#fields.hasErrors('itens[__${st.index}__].quantidade')}" th:errors="*{itens[__${st.index}__].quantidade}"></span>
         </div>
         <div>
-          <label th:for="|itens${st.index}.pesoKg|">Peso (kg)</label>
-          <input type="number" step="0.01" min="0.01" th:field="*{itens[__${st.index}__].pesoKg}" th:aria-invalid="${#fields.hasErrors('itens[__${st.index}__].pesoKg')} ? 'true'" th:aria-describedby="${#fields.hasErrors('itens[__${st.index}__].pesoKg')} ? 'itens__${st.index}__.pesoKg-erro'">
+          <label th:for="|itens${st.index}.pesoKg|">Peso de todas as unidades (kg)</label>
+          <input type="number" th:type="${#fields.hasErrors('itens[__${st.index}__].pesoKg')} ? 'text' : 'number'" inputmode="decimal" step="0.01" min="0.01" th:field="*{itens[__${st.index}__].pesoKg}" th:aria-invalid="${#fields.hasErrors('itens[__${st.index}__].pesoKg')} ? 'true'" th:aria-describedby="${#fields.hasErrors('itens[__${st.index}__].pesoKg')} ? 'itens__${st.index}__.pesoKg-erro'">
           <span class="erro" th:id="|itens${st.index}.pesoKg-erro|" th:if="${#fields.hasErrors('itens[__${st.index}__].pesoKg')}" th:errors="*{itens[__${st.index}__].pesoKg}"></span>
         </div>
-        <span class="erro" th:if="${#fields.hasErrors('itens[__${st.index}__].completo')}" th:errors="*{itens[__${st.index}__].completo}"></span>
+        <span class="erro" th:id="|itens${st.index}.completo-erro|" th:if="${#fields.hasErrors('itens[__${st.index}__].completo')}" th:errors="*{itens[__${st.index}__].completo}"></span>
+        <button type="submit" name="removerEquipamento" th:value="${st.index}" class="secondary remover-equipamento" formnovalidate th:disabled="${form.itens.size() == 1}" th:aria-label="|Remover equipamento ou grupo ${st.count}|">Remover equipamento</button>
+      </fieldset>
       </div>
+      <button type="submit" name="adicionarEquipamento" value="" id="adicionar-equipamento" class="secondary" formnovalidate th:disabled="${form.itens.size() >= 20}">Adicionar equipamento</button>
+      <p id="equipamentos-status" role="status" aria-live="polite"></p>
+      <span class="erro" th:errors="*{itens}"></span>
       <span class="erro" th:if="${#fields.hasErrors('itensPreenchidos')}" th:errors="*{itensPreenchidos}"></span>
 
       <h2 class="secao">Local da coleta</h2>
