@@ -37,3 +37,5 @@ O PR #23 de Davi, commit `5971031`, acrescentou a referência de Luciano Lima, *
 ## Reprodução
 
 Os cinco relatórios foram gerados a partir dos Markdown de docs/ na revisão final de 01/12/2026. O sumário tem as páginas calculadas na geração, não digitadas à mão. Fontes e diagramas têm hashes no manifesto em docs/pdf/fontes-sha256.json.
+
+Em 02/12/2026, o feedback de Design motivou uma atualização somente de `design-software.pdf`: casos de uso separados, recortes legíveis, explicação de solicitação/grupos de equipamentos, testes e capturas atuais. Uma cópia temporária do gerador histórico foi usada sem restaurar `tools/`. Os outros quatro PDFs foram preservados. Novas fontes e imagens utilizadas são conferidas no mesmo manifesto.

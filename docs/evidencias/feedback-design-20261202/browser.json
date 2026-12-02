@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "name": "Uma linha inicial e explicacao de equipamento/grupo",
+      "passed": true
+    },
+    {
+      "name": "Adicionar e remover linha intermediaria preserva dados e reindexa IDs/nomes",
+      "passed": true
+    },
+    {
+      "name": "Quinta linha incompleta: servidor rejeita, preserva cinco grupos e associa erro ao grupo",
+      "passed": true
+    },
+    {
+      "name": "Cinco tipos do professor persistidos e exibidos no detalhe",
+      "passed": true
+    },
+    {
+      "name": "Sem JavaScript: adicionar/remover preserva dados e nao persiste",
+      "passed": true
+    },
+    {
+      "name": "Limite de 20 no navegador e indice excessivo rejeitado pelo servidor",
+      "passed": true
+    },
+    {
+      "name": "Teclado: adicionar anuncia grupo e move foco",
+      "passed": true
+    },
+    {
+      "name": "Formulario em 390px sem rolagem horizontal",
+      "passed": true
+    },
+    {
+      "name": "Axe no formulario dinamico: nenhuma violacao automatica",
+      "passed": true
+    }
+  ],
+  "passed": 9
+}

@@ -16,6 +16,12 @@ O percurso acadêmico acrescenta consulta textual de pontos em `/mapa`, com dado
 
 Decisões: preservar monólito modular e PostgreSQL, pois atendem às exigências sem reescrita; usar AVL própria na consulta de pontos para tornar visível a exigência EDII; preservar campos antigos e acrescentar nullable na V600; usar Function de compatibilidade e Procedure de destinação (V601) com efeito real, View de acompanhamento e Trigger de auditoria técnica. Explicação/limites em [banco-dados.md](banco-dados.md) e [sql-recursos.md](sql-recursos.md).
 
+### Solicitação e grupos de equipamentos
+
+O feedback de Design de 02/12 motivou uma revisão da apresentação, preservando `Solicitacao` e sua coleção de `SolicitacaoItem`. A solicitação é a operação de coleta; cada item persistido corresponde a um equipamento ou grupo de equipamentos iguais, com identificação, categoria, quantidade e peso do grupo. Não existe relação pai/filho entre resíduos e peças. O formulário permite incluir/remover grupos e explica os exemplos smartphone, tablet, impressora, scanner e monitor sem criar um catálogo duplicado.
+
+As ações intermediárias de adicionar/remover linhas apenas devolvem o formulário e não chamam a persistência. O envio final continua validado no servidor, com a geradora obtida da identidade autenticada e proteção CSRF. O limite de 20 grupos é uma decisão técnica desta interface, não exigência do PDF oficial. O banco e as migrations são preservados.
+
 ## Operação compartilhada e armazenamento
 
 No perfil team, instâncias locais de aplicativo apontam para o mesmo PostgreSQL e usam `ArmazenamentoCompartilhado`, que persiste bytes/metadados em `arquivo_compartilhado` (V200). A transação SQL pode abranger referências e bytes nesse perfil. Fora de team, disco é preservado e não participa de rollback SQL; importação legada é explícita. Arquivos no banco simplificam compartilhamento e backup do protótipo, com custo de volume/WAL/recuperação; avaliar object storage para outra escala. Não dependemos de SMB.

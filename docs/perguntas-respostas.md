@@ -4,6 +4,9 @@ Material de estudo derivado do código e relatórios. As respostas explicam deci
 
 | Pergunta | Resposta e evidência |
 | --- | --- |
+| “Resíduo” é o pai e “itens” são peças dele? | Não neste modelo. A solicitação é uma coleta; cada SolicitacaoItem é um equipamento ou grupo de equipamentos iguais. Identificar é dar nome/descrição; classificar é escolher uma categoria. Os três casos identificar/classificar/solicitar são separados no diagrama, embora participem do mesmo formulário. |
+| Como cadastrar smartphone, tablet, impressora, scanner e monitor? | Use cinco linhas em Equipamentos para descarte, por Adicionar equipamento. Smartphone pode ser Telefonia; os demais, Informática. Quantidade conta unidades iguais; peso do grupo abrange todas elas. Não há cadastro de componentes nem limite fixo de três linhas. Há limite técnico de 20 grupos, validado pelo servidor. |
+| Por que o formulário não virou duas telas, resíduo e peças? | O professor levantou essa hipótese para entender a tela antiga. Como o domínio não representa peças de um resíduo, esclarecemos o conceito e os grupos no fluxo existente, sem inventar uma entidade ou cadastro sem uso. O peso total da coleta permanece uma estimativa separada; não há multiplicação automática do peso do grupo pela quantidade. |
 | Qual problema o sistema resolve? | Organiza materiais, pontos e solicitações de descarte com acompanhamento. Fonte PDF pp.1–3; requisitos.md. O recorte B2B foi preservado e confirmado pelos professores em 24/11/2026; equipe.md registra a origem. |
 | Por que preservar Java/Spring/PostgreSQL? | Já há fluxo integrado e testes; a stack atende autenticação, persistência, SQL acadêmico e interface sem reescrita. Arquitetura.md e pom.xml. |
 | Onde entra a árvore exigida? | Registros JDBC de pontos entram na ArvoreAvl antes de busca/percurso/filtros, em PontosColetaService. Não são apenas índices internos do banco. Estrutura-dados.md e testes AVL/fluxo. |
