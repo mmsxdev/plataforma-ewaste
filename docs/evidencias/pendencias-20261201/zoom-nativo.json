@@ -1,0 +1,37 @@
+{
+  "method": "chrome.tabs.setZoom + getZoom=2, Chromium isolado, sem CSS zoom",
+  "results": [
+    {
+      "name": "cadastro-geradora",
+      "zoom": 2,
+      "width": 674,
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "controlsOutside": []
+    },
+    {
+      "name": "cadastro-coletora",
+      "zoom": 2,
+      "width": 674,
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "controlsOutside": []
+    },
+    {
+      "name": "login",
+      "zoom": 2,
+      "width": 674,
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "controlsOutside": []
+    },
+    {
+      "name": "nova-solicitacao",
+      "zoom": 2,
+      "width": 674,
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "controlsOutside": []
+    }
+  ]
+}

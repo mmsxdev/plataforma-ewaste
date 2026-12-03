@@ -1,0 +1,81 @@
+{
+  "data_local": "2026-12-01",
+  "base_main": "f4379e8fa52f328cb050b668a196f8e83add9fe3",
+  "escopo": "Validacao local das pendencias; nao comprova VPS, dois computadores, estudo ou submissao",
+  "java": {
+    "comando": ".\\mvnw.cmd -B verify spotless:check",
+    "resultado": "BUILD SUCCESS",
+    "contagens_xml": {
+      "surefire-reports": {
+        "tests": 261,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failsafe-reports": {
+        "tests": 99,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "axe": {
+    "pacote_temporario": "@axe-core/playwright@4.10.2",
+    "motor": {
+      "name": "axe-core",
+      "version": "4.10.3"
+    },
+    "telas": 6,
+    "violacoes_automaticas": 0,
+    "inconclusivos_antes": 6,
+    "inconclusivos_depois": 3,
+    "pendentes": [
+      "color-contrast"
+    ],
+    "correcao": "role=region nos dois templates do mapa; axe deixou de apontar aria-prohibited-attr como inconclusivo",
+    "tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa"
+    ]
+  },
+  "layout": {
+    "390px_e_320px": {
+      "telas": 6,
+      "checks": 12,
+      "rolagem_horizontal": false,
+      "controles_fora_da_largura": false
+    },
+    "css_zoom_200": "ensaio adicional; nao foi usado como prova de zoom nativo"
+  },
+  "zoom_nativo": {
+    "metodo": "chrome.tabs.setZoom + getZoom=2, Chromium isolado, sem CSS zoom",
+    "telas": 4,
+    "zoom_confirmado": 2,
+    "rolagem_horizontal": false,
+    "controles_fora_da_largura": false,
+    "conferencia_visual": "cadastro coletora e nova solicitacao, inicio/final, capturas CDP sem corte artificial"
+  },
+  "ambiente": {
+    "aplicacao": "127.0.0.1:18087",
+    "banco": "PostgreSQL16 descartavel, 127.0.0.1:15437",
+    "dados": "seeds ficticios",
+    "vps": "nao acessada",
+    "dois_computadores": "nao testados",
+    "credenciais": "nao publicadas",
+    "dependencias": "axe instalado somente em target/, sem alteracoes em pom.xml ou dependencias do projeto"
+  },
+  "fontes_tecnicas": [
+    "https://playwright.dev/docs/accessibility-testing",
+    "https://playwright.dev/docs/chrome-extensions",
+    "https://developer.chrome.com/docs/extensions/reference/api/tabs#method-setZoom"
+  ],
+  "limites": [
+    "Axe nao comprova conformidade WCAG completa; color-contrast permaneceu inconclusivo em tres telas com mapa.",
+    "Leitor de tela real nao executado; NVDA nao encontrado nos dois caminhos convencionais examinados, o que nao exclui instalacao portatil em outro local.",
+    "Erros sinteticos de item incompleto ainda exigem avaliacao/associacao integral.",
+    "PDFs e suas fontes formais preservados; resultados novos sao complementares."
+  ]
+}

@@ -83,7 +83,7 @@
           <span class="erro" id="uf-erro" th:if="${#fields.hasErrors('uf')}" th:errors="*{uf}"></span>
         </div>
       </div>
-      <div id="mapa-localizacao" class="map secao" aria-label="Mapa para selecionar o local da coleta" aria-describedby="localizacao-ajuda"></div>
+      <div id="mapa-localizacao" class="map secao" role="region" aria-label="Mapa para selecionar o local da coleta" aria-describedby="localizacao-ajuda"></div>
       <p id="localizacao-status" role="status"></p>
       <details id="localizacao-manual" open>
         <summary>Informar coordenadas manualmente</summary>
