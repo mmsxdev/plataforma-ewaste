@@ -38,7 +38,8 @@ public class ItemForm {
   }
 
   /** Linhas vazias continuam opcionais; cada material informado precisa ser identificado. */
-  @AssertTrue(message = "Preencha identificação, tipo, quantidade e peso do item.")
+  @AssertTrue(
+      message = "Preencha identificação, categoria, quantidade e peso do equipamento ou grupo.")
   public boolean isCompleto() {
     return !isPreenchido()
         || (identificacao != null

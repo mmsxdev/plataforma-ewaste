@@ -1,0 +1,70 @@
+{
+  "data_local": "2026-12-02",
+  "base": "3d351a0c3ba25800a31626606498ed926322ff74",
+  "dependencia": "PR #35, ainda aberto durante a execucao",
+  "feedback": "feedback-professor.png, imagem recebida; PDF original completo nao fornecido",
+  "java": {
+    "comando": ".\\mvnw.cmd -B verify spotless:check",
+    "resultado": "BUILD SUCCESS",
+    "contagens_xml": {
+      "surefire-reports": {
+        "tests": 271,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failsafe-reports": {
+        "tests": 99,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "mvc_especifico": 29,
+    "mvc_tdd_inicial": "4 falhas esperadas em 25 testes"
+  },
+  "navegador": {
+    "checks": 9,
+    "resultado": "aprovados",
+    "regressao_enter": {
+      "antes": {
+        "aprovados": 0,
+        "falhas": 2
+      },
+      "depois": {
+        "aprovados": 2,
+        "falhas": 0
+      }
+    },
+    "zoom_nativo": {
+      "telas": 4,
+      "fator_confirmado": 2
+    },
+    "dados": "cinco grupos ficticios; smartphones/tablets/impressoras/scanners/monitores",
+    "ambiente": "PostgreSQL16 descartavel 127.0.0.1:15438; app dev 127.0.0.1:18088",
+    "persistencia": "sucesso confirmou cinco grupos no detalhe; rejeicao e acoes intermediarias sem gravacao; limites conferidos por contagens SQL na instancia descartavel"
+  },
+  "uml": {
+    "geral": {
+      "casos": 19,
+      "atores": 4,
+      "associacoes": 20
+    },
+    "recorte_descarte": {
+      "casos": 9,
+      "atores": 2
+    },
+    "recorte_coleta_homologacao": {
+      "casos": 10,
+      "atores": 2
+    },
+    "renderizacao": "PlantUML via JAR ja existente; tres renders aprovados e conferidos visualmente"
+  },
+  "limites": [
+    "Nao equivale a aprovacao posterior do professor.",
+    "Leitor de tela real, VPS, dois computadores e submissao nao comprovados nesta rodada.",
+    "Axe nao detecta todas as barreiras de acessibilidade.",
+    "Sem migration, deploy, alteracao no banco comum ou dependencias do produto."
+  ],
+  "pdf": "Somente Design regenerado por copia temporaria do gerador historico; tools/ nao restaurada."
+}

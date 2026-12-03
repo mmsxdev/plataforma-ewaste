@@ -71,11 +71,29 @@ class SolicitacaoControllerTest {
   // ---- Formulário ----
 
   @Test
-  void formularioAbreComTresLinhasDeItem() throws Exception {
+  void formularioAbreComUmaLinhaDeEquipamento() throws Exception {
     mvc.perform(get("/geradora/solicitacoes/nova").with(geradora()))
         .andExpect(status().isOk())
         .andExpect(view().name("solicitacao/nova"))
-        .andExpect(content().string(containsString("itens[2].tipoResiduo")));
+        .andExpect(content().string(containsString("itens[0].tipoResiduo")))
+        .andExpect(content().string(not(containsString("itens[1].tipoResiduo"))));
+  }
+
+  @Test
+  void primeiroBotaoDeEnvioCriaSolicitacaoSemAcaoDeRemocao() throws Exception {
+    String html =
+        mvc.perform(get("/geradora/solicitacoes/nova").with(geradora()))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    var primeiro =
+        java.util.regex.Pattern.compile("<button[^>]*type=\"submit\"[^>]*>[^<]*</button>")
+            .matcher(html.substring(html.indexOf("<main")));
+    assertThat(primeiro.find()).isTrue();
+    assertThat(primeiro.group())
+        .contains("Criar solicitação")
+        .doesNotContain(
+            "removerEquipamento", "adicionarEquipamento", "formnovalidate", "disabled", "hidden");
   }
 
   @Test
@@ -92,7 +110,7 @@ class SolicitacaoControllerTest {
     assertThat(salva.getGeradoraId()).isEqualTo(GERADORA);
     assertThat(salva.getPesoEstimadoKg()).isEqualByComparingTo("250");
     assertThat(salva.getUf()).isEqualTo("SP");
-    assertThat(salva.getItens()).hasSize(1); // as 2 linhas vazias foram ignoradas
+    assertThat(salva.getItens()).hasSize(1); // somente o equipamento preenchido é salvo
     assertThat(salva.getItens().get(0).getTipoResiduo()).isEqualTo(TipoResiduo.INFORMATICA);
   }
 
@@ -203,7 +221,7 @@ class SolicitacaoControllerTest {
                 ""))
         .andExpect(status().isOk())
         .andExpect(model().attributeHasFieldErrors("form", "itensPreenchidos"))
-        .andExpect(content().string(containsString("Informe pelo menos um item.")));
+        .andExpect(content().string(containsString("Informe pelo menos um equipamento ou grupo.")));
     verify(servico, never()).criar(any());
   }
 
@@ -227,6 +245,119 @@ class SolicitacaoControllerTest {
   void midiasSemQuantidadeSaoRecusadas() throws Exception {
     mvc.perform(valido("contemMidias", "true"))
         .andExpect(model().attributeHasFieldErrors("form", "qtdMidiasValida"));
+    verify(servico, never()).criar(any());
+  }
+
+  @Test
+  void cincoEquipamentosSaoSalvosNaMesmaSolicitacao() throws Exception {
+    when(servico.criar(any())).thenReturn(42L);
+    var pedido =
+        valido("itens[0].identificacao", "Smartphones", "itens[0].tipoResiduo", "TELEFONIA");
+    String[] nomes = {"Tablets", "Impressoras", "Scanners", "Monitores"};
+    for (int i = 1; i < 5; i++) {
+      pedido.param("itens[" + i + "].identificacao", nomes[i - 1]);
+      pedido.param("itens[" + i + "].tipoResiduo", "INFORMATICA");
+      pedido.param("itens[" + i + "].quantidade", "2");
+      pedido.param("itens[" + i + "].pesoKg", "10");
+    }
+    mvc.perform(pedido).andExpect(redirectedUrl("/geradora/solicitacoes/42"));
+    var captor = ArgumentCaptor.forClass(Solicitacao.class);
+    verify(servico).criar(captor.capture());
+    assertThat(captor.getValue().getItens())
+        .extracting(i -> i.getIdentificacao())
+        .containsExactly("Smartphones", "Tablets", "Impressoras", "Scanners", "Monitores");
+  }
+
+  @Test
+  void adicionarLinhaSemJavascriptPreservaDadosSemPersistir() throws Exception {
+    mvc.perform(valido("pesoEstimadoKg", "").param("adicionarEquipamento", ""))
+        .andExpect(status().isOk())
+        .andExpect(view().name("solicitacao/nova"))
+        .andExpect(content().string(containsString("itens[1].identificacao")))
+        .andExpect(content().string(containsString("Computadores fict&iacute;cios")))
+        .andExpect(model().attributeHasNoErrors("form"));
+    verify(servico, never()).criar(any());
+  }
+
+  @Test
+  void removerLinhaSemJavascriptPreservaEquipamentoRestante() throws Exception {
+    mvc.perform(
+            valido()
+                .param("removerEquipamento", "0")
+                .param("itens[1].identificacao", "Monitores")
+                .param("itens[1].tipoResiduo", "INFORMATICA")
+                .param("itens[1].quantidade", "2")
+                .param("itens[1].pesoKg", "invalido"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("solicitacao/nova"))
+        .andExpect(content().string(containsString("Monitores")))
+        .andExpect(content().string(containsString("value=\"invalido\"")))
+        .andExpect(content().string(not(containsString("Computadores fict&iacute;cios"))))
+        .andExpect(model().attributeHasFieldErrors("form", "itens[0].pesoKg"));
+    verify(servico, never()).criar(any());
+  }
+
+  @Test
+  void quintaLinhaIncompletaPreservaTodasAsLinhas() throws Exception {
+    mvc.perform(valido().param("itens[4].identificacao", "Monitores"))
+        .andExpect(status().isOk())
+        .andExpect(model().attributeHasFieldErrors("form", "itens[4].completo"))
+        .andExpect(content().string(containsString("itens[4].identificacao")))
+        .andExpect(content().string(containsString("Monitores")));
+    verify(servico, never()).criar(any());
+  }
+
+  @Test
+  void vigesimaPrimeiraLinhaERecusadaSemPersistir() throws Exception {
+    mvc.perform(valido().param("itens[20].identificacao", "Além do limite"))
+        .andExpect(status().isBadRequest());
+    verify(servico, never()).criar(any());
+  }
+
+  @Test
+  void adicionarNaoUltrapassaVinteLinhas() throws Exception {
+    mvc.perform(
+            valido()
+                .param("itens[19].identificacao", "Monitores")
+                .param("adicionarEquipamento", ""))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("itens[19].identificacao")))
+        .andExpect(content().string(not(containsString("itens[20].identificacao"))));
+    verify(servico, never()).criar(any());
+  }
+
+  @Test
+  void vinteEquipamentosCompletosSaoAceitos() throws Exception {
+    when(servico.criar(any())).thenReturn(42L);
+    var pedido = valido();
+    for (int i = 1; i < 20; i++) {
+      pedido
+          .param("itens[" + i + "].identificacao", "Monitores " + i)
+          .param("itens[" + i + "].tipoResiduo", "INFORMATICA")
+          .param("itens[" + i + "].quantidade", "1")
+          .param("itens[" + i + "].pesoKg", "10");
+    }
+    mvc.perform(pedido).andExpect(redirectedUrl("/geradora/solicitacoes/42"));
+    var captor = ArgumentCaptor.forClass(Solicitacao.class);
+    verify(servico).criar(captor.capture());
+    assertThat(captor.getValue().getItens()).hasSize(20);
+  }
+
+  @Test
+  void removerUnicaLinhaMantemDadosSemPersistir() throws Exception {
+    mvc.perform(valido().param("removerEquipamento", "0"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("itens[0].identificacao")))
+        .andExpect(content().string(containsString("Computadores fict&iacute;cios")));
+    verify(servico, never()).criar(any());
+  }
+
+  @Test
+  void indiceMuitoGrandeOuNegativoERecusadoAntesDoBinding() throws Exception {
+    for (String indice : List.of("999999999999999999999", "-1")) {
+      mvc.perform(valido().param("itens[" + indice + "].identificacao", "Monitores"))
+          .andExpect(status().isBadRequest());
+    }
     verify(servico, never()).criar(any());
   }
 

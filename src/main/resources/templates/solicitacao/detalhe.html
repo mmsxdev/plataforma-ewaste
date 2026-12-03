@@ -34,10 +34,11 @@
     </section>
 
     <section class="card secao">
-      <h2>Itens</h2>
+      <h2>Equipamentos desta coleta</h2>
+      <p class="dica">Cada linha representa um equipamento ou um grupo de equipamentos iguais, não as peças de outro resíduo.</p>
       <div class="tabela-rolagem">
         <table class="tabela">
-          <thead><tr><th>Identificação</th><th>Tipo</th><th>Quantidade</th><th>Peso</th></tr></thead>
+          <thead><tr><th>Equipamento ou grupo</th><th>Categoria</th><th>Unidades</th><th>Peso estimado do grupo</th></tr></thead>
           <tbody>
             <tr th:each="i : ${s.itens}">
               <td th:text="${i.identificacao ?: 'Não informada (registro anterior)'}"></td>

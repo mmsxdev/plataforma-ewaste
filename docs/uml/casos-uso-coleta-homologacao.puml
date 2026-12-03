@@ -1,0 +1,49 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam defaultFontSize 16
+skinparam packageStyle rectangle
+actor "Coletora autenticada" as Coletora
+actor Administrador
+rectangle "E-Waste — coleta e homologação" {
+  package "Execução da coleta" as Execucao {
+    usecase "Aceitar coleta" as Aceitar
+    usecase "Agendar coleta" as Agendar
+    usecase "Registrar retirada" as Retirada
+    usecase "Registrar destruição\nde mídia" as Midia
+    usecase "Registrar destinação" as Destinacao
+    usecase "Concluir coleta" as Concluir
+  }
+  package "Homologação da coletora" as Homologacao {
+    usecase "Enviar documento\nde homologação" as EnviarDocumento
+    usecase "Solicitar análise\nde homologação" as Homologar
+    usecase "Aprovar homologação" as Aprovar
+    usecase "Reprovar homologação" as Reprovar
+  }
+}
+' Restrições invisíveis organizam a página, sem representar relações UML.
+Aceitar -[hidden]down-> Agendar
+Agendar -[hidden]down-> Retirada
+Retirada -[hidden]down-> Midia
+Midia -[hidden]down-> Destinacao
+Destinacao -[hidden]down-> Concluir
+EnviarDocumento -[hidden]down-> Homologar
+Homologar -[hidden]down-> Aprovar
+Aprovar -[hidden]down-> Reprovar
+Coletora --> Aceitar
+Coletora --> Agendar
+Coletora --> Retirada
+Coletora --> Midia
+Coletora --> Destinacao
+Coletora --> Concluir
+Coletora --> EnviarDocumento
+Coletora --> Homologar
+Administrador --> Aprovar
+Administrador --> Reprovar
+legend bottom
+Execução: somente coletora vencedora; conclusão exige retirada, destinação
+ e todas as mídias declaradas. Análise exige documentos obrigatórios válidos.
+Suspensão não tem ação na interface; permissão SQL não substitui autorização.
+As associações não representam ordem de execução.
+endlegend
+@enduml

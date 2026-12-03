@@ -11,15 +11,22 @@ import br.com.ewaste.usuario.api.EmpresaConsulta;
 import br.com.ewaste.usuario.api.EmpresaResumo;
 import br.com.ewaste.usuario.api.UsuarioAtual;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -50,6 +57,73 @@ class SolicitacaoController {
     this.empresas = empresas;
     this.alertas = alertas;
     this.rastreio = rastreio;
+  }
+
+  /** Limita os índices antes da expansão da coleção pelo binder. */
+  @InitBinder("form")
+  void limitarEquipamentos(WebDataBinder binder, WebRequest request) {
+    binder.setAutoGrowCollectionLimit(NovaSolicitacaoForm.MAX_EQUIPAMENTOS);
+    var nomes = request.getParameterNames();
+    while (nomes.hasNext()) {
+      String nome = nomes.next();
+      if (!nome.startsWith("itens[")) continue;
+      var indice = java.util.regex.Pattern.compile("itens\\[(\\d+)\\]\\..+").matcher(nome);
+      if (!indice.matches()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      try {
+        if (Integer.parseInt(indice.group(1)) >= NovaSolicitacaoForm.MAX_EQUIPAMENTOS)
+          throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Limite de 20 equipamentos.");
+      } catch (NumberFormatException e) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+      }
+    }
+  }
+
+  @PostMapping(params = "adicionarEquipamento")
+  String adicionarEquipamento(
+      @ModelAttribute("form") NovaSolicitacaoForm form, BindingResult erros) {
+    if (form.getItens().size() < NovaSolicitacaoForm.MAX_EQUIPAMENTOS)
+      form.getItens().add(new ItemForm());
+    else
+      erros.reject(
+          "limiteEquipamentos", "O limite é de 20 equipamentos ou grupos por solicitação.");
+    return "solicitacao/nova";
+  }
+
+  @PostMapping(params = "removerEquipamento")
+  String removerEquipamento(
+      @ModelAttribute("form") NovaSolicitacaoForm form,
+      BindingResult erros,
+      @RequestParam int removerEquipamento,
+      Model model) {
+    if (removerEquipamento < 0 || removerEquipamento >= form.getItens().size())
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    if (form.getItens().size() > 1) {
+      form.getItens().remove(removerEquipamento);
+      // Mantém valores rejeitados (por exemplo peso não numérico) na linha correta.
+      var ajustados = new BeanPropertyBindingResult(form, "form");
+      for (var erro : erros.getAllErrors()) {
+        if (erro instanceof FieldError campo && campo.getField().startsWith("itens[")) {
+          int fim = campo.getField().indexOf(']');
+          int indice = Integer.parseInt(campo.getField().substring(6, fim));
+          if (indice == removerEquipamento) continue;
+          String nome =
+              "itens["
+                  + (indice > removerEquipamento ? indice - 1 : indice)
+                  + campo.getField().substring(fim);
+          ajustados.addError(
+              new FieldError(
+                  "form",
+                  nome,
+                  campo.getRejectedValue(),
+                  campo.isBindingFailure(),
+                  campo.getCodes(),
+                  campo.getArguments(),
+                  campo.getDefaultMessage()));
+        } else ajustados.addError(erro);
+      }
+      model.addAttribute(BindingResult.MODEL_KEY_PREFIX + "form", ajustados);
+    }
+    return "solicitacao/nova";
   }
 
   @ModelAttribute("tiposResiduo")
@@ -83,7 +157,7 @@ class SolicitacaoController {
   }
 
   /** Inválido: volta para a mesma tela com os erros e o que foi digitado. Válido: PRG. */
-  @PostMapping
+  @PostMapping(params = {"!adicionarEquipamento", "!removerEquipamento"})
   String criar(
       @Valid @ModelAttribute("form") NovaSolicitacaoForm form,
       BindingResult erros,

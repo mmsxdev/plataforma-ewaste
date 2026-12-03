@@ -1,0 +1,10 @@
+{
+  "paginas": 63,
+  "fontes_conferidas": 36,
+  "hashes_divergentes": [],
+  "destinos_internos_validos": 128,
+  "destinos_invalidos": [],
+  "conferencia_visual": "3PNG de casos de uso, recortes UML nas paginas52/53 e capturas UI nas paginas62/63; capitulo de testes atualizado",
+  "outros_quatro_PDFs": "identicos a base",
+  "sha256_design": "c465faf50c2ab0a6ae17e882b5cac8bf07bd4804a3f71ee65cd94dee239d4ba6"
+}
