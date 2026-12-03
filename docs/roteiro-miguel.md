@@ -6,7 +6,7 @@ Revisão de 01/12/2026: planejamento original recuperado do commit `4af2487`. N�
 
 ## Trilha principal no portal
 
-Portal: https://ensino-ewaste.rohnelt.dev . O usuário confirmou acesso e troca da senha em 26/11/2026. A senha não faz parte do repositório. O agente não teve acesso autenticado ao conteúdo após a troca; títulos internos e conclusões das aulas não foram presumidos.
+Portal: https://ensino-ewaste.rohnelt.dev . Acesso confirmado em 26/11/2026. A senha não faz parte do repositório.
 
 | Dia | Atividade humana | Evidência de aprendizado a preparar |
 | --- | --- | --- |
