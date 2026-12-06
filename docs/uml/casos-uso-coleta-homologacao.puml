@@ -21,29 +21,26 @@ rectangle "E-Waste — coleta e homologação" {
     usecase "Reprovar homologação" as Reprovar
   }
 }
-' Restrições invisíveis organizam a página, sem representar relações UML.
-Aceitar -[hidden]down-> Agendar
-Agendar -[hidden]down-> Retirada
-Retirada -[hidden]down-> Midia
+' Linhas [hidden] só organizam a página; setas tracejadas são relações UML.
+Aceitar .down.> Agendar : <<precede>>
+Agendar .down.> Retirada : <<precede>>
+Midia .up.> Retirada : <<extend>>
 Midia -[hidden]down-> Destinacao
-Destinacao -[hidden]down-> Concluir
-EnviarDocumento -[hidden]down-> Homologar
+Retirada .down.> Destinacao : <<precede>>
+Destinacao .down.> Concluir : <<precede>>
+EnviarDocumento .down.> Homologar : <<precede>>
 Homologar -[hidden]down-> Aprovar
 Aprovar -[hidden]down-> Reprovar
 Coletora --> Aceitar
-Coletora --> Agendar
-Coletora --> Retirada
-Coletora --> Midia
-Coletora --> Destinacao
-Coletora --> Concluir
 Coletora --> EnviarDocumento
-Coletora --> Homologar
 Administrador --> Aprovar
 Administrador --> Reprovar
 legend bottom
 Execução: somente coletora vencedora; conclusão exige retirada, destinação
  e todas as mídias declaradas. Análise exige documentos obrigatórios válidos.
 Suspensão não tem ação na interface; permissão SQL não substitui autorização.
-As associações não representam ordem de execução.
+Linha contínua: o ator inicia o caso. Seta <<precede>>: o caso de destino
+ só ocorre depois do caso de origem e continua com o mesmo ator.
+<<extend>>: destruição de mídia só quando a solicitação declara mídias.
 endlegend
 @enduml

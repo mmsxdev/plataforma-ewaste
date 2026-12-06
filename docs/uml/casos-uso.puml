@@ -36,27 +36,25 @@ rectangle "E-Waste" {
     usecase "Reprovar homologação" as Reprovar
   }
 }
-' Restrições invisíveis organizam a página, sem representar relações UML.
-Cadastro -[hidden]down-> Autenticar
+' Linhas [hidden] só organizam a página; setas tracejadas são relações UML.
+Cadastro .down.> Autenticar : <<precede>>
 Autenticar -[hidden]down-> Pontos
 Identificar -[hidden]down-> Classificar
 Classificar -[hidden]down-> Solicitar
 Solicitar -[hidden]down-> Historico
 Historico -[hidden]down-> Editar
 Editar -[hidden]down-> Documentos
-Aceitar -[hidden]down-> Agendar
-Agendar -[hidden]down-> Retirada
-Retirada -[hidden]down-> Midia
-Midia -[hidden]down-> Destinacao
-Destinacao -[hidden]down-> Concluir
-EnviarDocumento -[hidden]down-> Homologar
+Aceitar .down.> Agendar : <<precede>>
+Agendar .down.> Retirada : <<precede>>
+Midia .up.> Retirada : <<extend>>
+Retirada .down.> Destinacao : <<precede>>
+Destinacao .down.> Concluir : <<precede>>
+EnviarDocumento .down.> Homologar : <<precede>>
 Homologar -[hidden]down-> Aprovar
 Aprovar -[hidden]down-> Reprovar
 Acesso -[hidden]right-> Geracao
-Acesso -[hidden]down-> Execucao
 Geracao -[hidden]down-> Homologacao
 Visitante --> Cadastro
-Visitante --> Autenticar
 Visitante --> Pontos
 Geradora --> Pontos
 Geradora --> Identificar
@@ -66,13 +64,7 @@ Geradora --> Historico
 Geradora --> Editar
 Geradora --> Documentos
 Coletora --> Aceitar
-Coletora --> Agendar
-Coletora --> Retirada
-Coletora --> Midia
-Coletora --> Destinacao
-Coletora --> Concluir
 Coletora --> EnviarDocumento
-Coletora --> Homologar
 Administrador --> Aprovar
 Administrador --> Reprovar
 legend bottom
@@ -83,6 +75,9 @@ Correção em ABERTA: somente descrição e identificação, pela geradora dona.
 Execução: somente coletora vencedora; conclusão exige retirada, destinação
  e todas as mídias declaradas. Análise exige documentos obrigatórios válidos.
 Suspensão não tem ação na interface; permissão SQL não substitui autorização.
-As associações não representam ordem de execução.
+Linha contínua: o ator inicia o caso. Seta <<precede>>: o caso de destino
+ só ocorre depois do caso de origem e continua com o mesmo ator.
+<<extend>>: destruição de mídia só quando a solicitação declara mídias.
+Identificar, classificar e solicitar: três casos da mesma geradora.
 endlegend
 @enduml

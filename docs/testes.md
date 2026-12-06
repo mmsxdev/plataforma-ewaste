@@ -149,7 +149,7 @@ Treze testes Node cobrem seis casos de configuração do ensaio e sete do seleto
 
 Fonte da revisão: [imagem recebida do feedback](evidencias/feedback-design-20261202/feedback-professor.png), identificada na conversa como feedback do professor de Design. A aplicação das melhorias não equivale a aprovação posterior do professor.
 
-O diagrama geral agora tem 19 casos com uma ação por elipse. Identificar material, classificar material e solicitar descarte são três casos ligados à geradora. Os recortes [acesso/descarte](uml/casos-uso-descarte.png) e [coleta/homologação](uml/casos-uso-coleta-homologacao.png) complementam a visão geral para leitura no PDF; associações e pré-condições não são tratadas como setas de execução.
+O diagrama geral agora tem 19 casos com uma ação por elipse. Identificar material, classificar material e solicitar descarte são três casos ligados à geradora. Os recortes [acesso/descarte](uml/casos-uso-descarte.png) e [coleta/homologação](uml/casos-uso-coleta-homologacao.png) complementam a visão geral para leitura no PDF; o encadeamento entre casos dependentes aparece como seta `<<precede>>` (ou `<<extend>>`, para a destruição de mídia), como sugerido no feedback; casos independentes ficam ligados diretamente ao ator.
 
 Na tela, dados da solicitação e equipamentos para descarte têm nomes distintos. Cada linha corresponde a um equipamento ou grupo de equipamentos iguais, não peças de outro resíduo. O formulário inicia com uma linha e permite até 20, com ações de adicionar/remover também sem JavaScript. Peso da linha abrange todas as suas unidades; total da coleta continua sendo uma estimativa separada.
 
