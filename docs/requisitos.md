@@ -8,7 +8,7 @@ O problema tratado é a dificuldade de identificar locais e materiais aceitos, r
 
 Os professores confirmaram esse recorte em 24/11/2026, e essa confirmação está registrada em equipe.md. O PDF original não exige CNPJ e também não exclui pessoas físicas.
 
-Mantivemos Java 21, Spring Boot 3.5.16, Thymeleaf e PostgreSQL 16. Homologação, roteamento por raio, PDFs operacionais e monetização simulada vieram de decisões anteriores da equipe e não são requisitos mínimos do documento oficial. Mapa cartográfico, pagamentos, inteligência artificial, publicação na internet e aplicativo nativo também não são obrigatórios. A consulta textual de pontos atende ao objetivo de localizar informações sem depender de um provedor de mapas.
+Mantivemos Java 21, Spring Boot 3.5.16, Thymeleaf e PostgreSQL 16. Homologação, roteamento por raio, PDFs operacionais e monetização simulada vieram de decisões anteriores da equipe e não são requisitos mínimos do documento oficial. Mapa cartográfico, pagamentos, publicação na internet e aplicativo nativo também não são obrigatórios. A consulta textual de pontos atende ao objetivo de localizar informações sem depender de um provedor de mapas.
 
 ## Requisitos funcionais e histórias
 
