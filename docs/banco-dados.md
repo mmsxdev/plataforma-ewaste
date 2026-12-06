@@ -1,24 +1,30 @@
 # Banco de Dados II — modelo, dicionário e operação
 
-Fonte acadêmica: PI2026-2 ENG4-T1, pp.3–4. Modelo de negócio e RF/RNF: [requisitos](requisitos.md). Modelos: [DER conceitual](uml/der-conceitual.puml), [DER lógico](uml/der-logico.puml). O dicionário abaixo descreve as migrations desta entrega; não comprova que um banco externo esteja atualizado.
+## Introdução
+
+Este relatório apresenta a parte de Banco de Dados II do projeto integrador E-Waste, seguindo as páginas 3 e 4 do enunciado PI2026-2 ENG4-T1 (FACULDADE SENAI FATESG, 2026). Nele descrevemos o modelo de negócio, a escolha do SGBD, a evolução do esquema, o dicionário de dados com as chaves primárias e estrangeiras, os recursos SQL (View, Function, Stored Procedure e Trigger), o uso de transações e das propriedades ACID e, por fim, a administração do banco, com usuários, permissões, backup e recuperação.
+
+Os requisitos funcionais e não funcionais estão detalhados no documento de requisitos do projeto. Os que mais dependem do banco são o cadastro atômico de empresa e usuário (RF01), a identificação e classificação dos materiais (RF02 e RF03), a consulta de pontos e o vínculo da solicitação ao ponto escolhido (RF04 e RF05), o acompanhamento do histórico (RF06), a integridade dos dados com Flyway aditivo, restrições e transações (RNF02), a operação compartilhada da equipe (RNF05) e a política de backup e recuperação com metas de RTO e RPO (RNF06). Os diagramas entidade-relacionamento estão nos apêndices ([DER conceitual](uml/der-conceitual.puml) e [DER lógico](uml/der-logico.puml)). O dicionário de dados foi montado a partir das migrations desta entrega, então um banco que ainda não recebeu essas migrations pode estar diferente dele.
 
 ## Negócio e escolha do SGBD
 
-Empresas geradoras registram materiais/solicitações; coletoras aptas recebem oportunidades, uma assume e registra execução. Pontos de coleta expõem local e categorias aceitas, podendo ser vinculados à solicitação. Histórico e documentos simulados comprovam etapas. Notificação/monetização são extensões herdadas: ter tabelas não comprova fluxo completo nem torna pagamento obrigação acadêmica.
+As empresas geradoras cadastram solicitações de descarte com os materiais que querem entregar. As coletoras aptas recebem essas oportunidades, uma delas assume a solicitação e registra a execução da coleta. Os pontos de coleta informam o local e as categorias de material que aceitam e podem ser vinculados à solicitação. O histórico de eventos e os documentos simulados registram cada etapa. As tabelas de notificação e de monetização vieram de uma versão anterior do projeto. Elas continuam no esquema, mas esses fluxos não estão completos e o pagamento não faz parte do escopo acadêmico.
 
-Mantemos PostgreSQL 16: oferece FK, CHECK, UNIQUE, transações e isolamento, Views, Procedures, Functions e Triggers, roles e backup lógico; JDBC/JPA e Flyway já fazem parte da arquitetura. Não há limitação concreta que justifique troca. No perfil team armazenamos arquivos limitados em BYTEA para compartilhar com consistência transacional; isso aumenta volume/WAL/backup e não substitui estudo de storage para escala.
+Decidimos manter o PostgreSQL 16 porque ele oferece o que o projeto precisa: chaves estrangeiras, restrições CHECK e UNIQUE, transações com níveis de isolamento, Views, Procedures, Functions, Triggers, controle de acesso por roles e backup lógico. Além disso, o acesso por JDBC/JPA e as migrations com Flyway já faziam parte da arquitetura, e não encontramos nenhuma limitação concreta que justificasse a troca de SGBD. No perfil team, os arquivos enviados, com tamanho limitado, ficam em uma coluna BYTEA. Assim eles são compartilhados entre as instâncias com a mesma consistência transacional dos outros dados. Em contrapartida, essa escolha aumenta o volume do banco, do WAL e dos backups, e uma operação em escala exigiria estudar outra forma de armazenamento.
 
 ## Evolução preservando dados
 
-V1 é a base imutável; V100 adiciona unicidade por e-mail sem caixa; V200 cria arquivos compartilhados; V300 registra idempotência de roteamento; V400 inclui evidência de mídia e unicidade de eventos iniciais. V600 adiciona identificacao ao item e ponto_descarte_id à solicitação, ambos inicialmente nullable para preservar legado sem inventar valores; V601 inclui recursos SQL e auditoria. Operador usa Flyway e confere backup previamente; clientes team não executam migrações. Importação de arquivos de disco é explícita e mantém origem. Migração destrutiva, reescrita da V1 e preenchimento com dados inventados não são necessários.
+A migration V1 é a base do esquema e não é alterada. A V100 adiciona a unicidade do e-mail sem diferenciar maiúsculas de minúsculas, a V200 cria a tabela de arquivos compartilhados e a V300 registra o roteamento de cada solicitação para que ele não se repita. A V400 inclui a evidência de destruição de mídia e a unicidade dos eventos iniciais. A V600 adiciona a coluna identificacao ao item e a coluna ponto_descarte_id à solicitação. As duas começam como nullable para que os registros antigos continuem válidos sem precisarmos inventar valores. Por último, a V601 cria os recursos SQL e a tabela de auditoria.
+
+O operador aplica as migrations com Flyway depois de conferir que existe um backup, e os clientes no perfil team não executam migrações. A importação de arquivos que estavam em disco é feita de forma explícita e mantém o arquivo de origem. Nenhuma dessas mudanças precisou de migração destrutiva, de reescrita da V1 ou de preenchimento com dados inventados.
 
 ## Dicionário de dados
 
-Tipos/restrições reproduzidos das migrations. PRIMARY KEY é identificador obrigatório; REFERENCES indica FK; NOT NULL é obrigatório. Campos sem NOT NULL e sem PRIMARY KEY aceitam NULL. IDENTITY é gerado pelo SGBD. Descrições de finalidade estão no modelo de negócio e na organização modular. Valores monetários/pesos usam NUMERIC, tempo usa TIMESTAMPTZ, enum de negócio é VARCHAR com CHECK. Referências *_ref são caminhos lógicos, não FKs para arquivo_compartilhado.
+Os tipos e as restrições abaixo foram copiados das migrations. PRIMARY KEY indica o identificador da tabela, REFERENCES indica uma chave estrangeira e NOT NULL indica um campo obrigatório. Os campos que não têm NOT NULL nem PRIMARY KEY aceitam NULL, e nas colunas IDENTITY o valor é gerado pelo SGBD. Cada tabela tem uma descrição curta antes da sua definição, e o papel dela no fluxo aparece no modelo de negócio. Valores monetários e pesos usam NUMERIC, datas e horas usam TIMESTAMPTZ e os enums de negócio são VARCHAR com CHECK. As colunas terminadas em _ref guardam caminhos lógicos e não são chaves estrangeiras para arquivo_compartilhado.
 
 ### empresa
 
-Organização geradora ou coletora e localização/base de atendimento.
+Guarda a organização geradora ou coletora, com sua localização e a base de atendimento.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -39,7 +45,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### usuario
 
-Identidade de responsável, credencial derivada, papel e vínculo com empresa.
+Guarda o responsável que acessa o sistema, o hash da senha, o perfil e a empresa à qual ele pertence.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -56,7 +62,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### homologacao
 
-Estado de aptidão da coletora e análise administrativa.
+Registra se a coletora está apta e o resultado da análise administrativa.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -72,7 +78,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### documento_homologacao
 
-Referência e validade de comprovante apresentado na homologação.
+Guarda a referência e a validade de cada comprovante apresentado na homologação.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -88,7 +94,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### solicitacao
 
-Pedido da geradora, local, ponto opcional, coletora vencedora e estado.
+Representa o pedido de descarte da geradora, com o local, o ponto escolhido (opcional), a coletora que assumiu a coleta e o estado atual.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -115,7 +121,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### solicitacao_item
 
-Material classificado, quantidade/peso e identificação adicionada sem inventar legado.
+Guarda cada material da solicitação, com categoria, quantidade, peso e identificação. A identificação foi adicionada depois e fica vazia nos registros antigos.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -130,7 +136,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### alerta_solicitacao
 
-Convite roteado a uma coletora e distância do atendimento.
+Registra o convite enviado a uma coletora e a distância até o local de atendimento.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -144,7 +150,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### evento_rastreio
 
-Linha do tempo de negócio com autor opcional e evidência/peso quando aplicáveis.
+Forma a linha do tempo da solicitação. O autor é opcional, e a evidência e o peso real são preenchidos quando se aplicam.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -161,7 +167,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### midia_destruida
 
-Identificação serial e método/nível de destruição de uma mídia.
+Registra o número de série de cada mídia destruída, junto com o método e o nível de destruição.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -179,7 +185,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### documento_emitido
 
-Metadados, integridade e código de documento operacional simulado.
+Guarda os metadados, o hash de integridade e o código de verificação dos documentos operacionais, que são simulados.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -197,7 +203,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### notificacao
 
-Estrutura herdada de aviso; tabela não comprova interface/fluxo completo.
+Estrutura de avisos herdada da versão anterior. A tabela existe, mas a interface e o fluxo de notificações não estão completos nesta entrega.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -214,7 +220,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### ponto_descarte
 
-Local de recebimento, categorias CSV, horário e disponibilidade.
+Guarda o local de recebimento, as categorias aceitas em formato CSV, o horário e se o ponto está ativo.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -233,7 +239,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### plano
 
-Catálogo herdado de plano comercial; monetização fora do mínimo oficial.
+Catálogo de planos comerciais herdado da versão anterior. A monetização não faz parte do escopo mínimo do enunciado.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -245,7 +251,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### assinatura
 
-Vínculo comercial herdado de empresa e plano.
+Vínculo comercial entre empresa e plano, também herdado da versão anterior.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -259,7 +265,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### lancamento
 
-Registro financeiro simulado herdado, não integração de pagamento real.
+Registro financeiro simulado, herdado da versão anterior. Não há integração com pagamento real.
 
 Fonte: `V1__schema_inicial.sql`.
 
@@ -276,7 +282,7 @@ Fonte: `V1__schema_inicial.sql`.
 
 ### arquivo_compartilhado
 
-Bytes e metadados de arquivos usados no perfil team, limitado a 10 MiB.
+Guarda o conteúdo e os metadados dos arquivos usados no perfil team, com limite de 10 MiB por arquivo.
 
 Fonte: `V200__arquivos_compartilhados.sql`.
 
@@ -292,7 +298,7 @@ Fonte: `V200__arquivos_compartilhados.sql`.
 
 ### roteamento_solicitacao
 
-Marcador idempotente de roteamento mesmo quando não há coletoras no raio.
+Marca que a solicitação já foi roteada, para que o roteamento não se repita, mesmo quando não há coletoras dentro do raio.
 
 Fonte: `V300__roteamento_solicitacao.sql`.
 
@@ -303,7 +309,7 @@ Fonte: `V300__roteamento_solicitacao.sql`.
 
 ### solicitacao_auditoria
 
-Histórico técnico transacional de mudanças de status, conta SQL e transação.
+Histórico técnico das mudanças de status da solicitação, com a conta SQL e a transação que fizeram cada alteração.
 
 Fonte: `V601__recursos_academicos.sql`.
 
@@ -319,31 +325,46 @@ Fonte: `V601__recursos_academicos.sql`.
 
 ## Restrições e relacionamentos adicionais
 
-- `usuario_email_minusculo_uq` (V100) impede duplicidade de lower(email), além da unicidade original.
-- `alerta_solicitacao` tem PK composta (solicitacao_id, coletora_id); uma empresa pode receber muitos alertas.
-- `homologacao.empresa_id` é único: no máximo uma homologação por empresa; documentos têm relação 1:N.
-- `solicitacao_item` pertence à solicitação e tem ON DELETE CASCADE; outras referências não implicam exclusão em cascata.
-- `midia_destruida` é única por (solicitacao_id, numero_serie); `documento_emitido` por (solicitacao_id, tipo), e número/código de verificação são únicos.
-- `ux_rastreio_evento_inicial` (V400) impede repetição de CRIADA/ACEITA, não de todo evento.
-- `ux_lancamento_match`/`ux_lancamento_documento` são índices únicos parciais contra cobrança duplicada.
-- `arquivo_compartilhado` valida tipo permitido, tamanho de 1 a 10485760 bytes e octet_length(conteudo)=tamanho.
-- `ponto_descarte.tipos_aceitos` preserva CSV de enums existente; normalização em tabela associativa é evolução possível, não realizada automaticamente.
+- O índice `usuario_email_minusculo_uq` (V100) impede dois usuários com o mesmo lower(email), além da unicidade original da coluna.
+- `alerta_solicitacao` tem chave primária composta (solicitacao_id, coletora_id), e uma mesma empresa pode receber muitos alertas.
+- `homologacao.empresa_id` é único, então cada empresa tem no máximo uma homologação. Os documentos de homologação têm relação 1:N com ela.
+- `solicitacao_item` pertence à solicitação e usa ON DELETE CASCADE. As outras chaves estrangeiras não excluem registros em cascata.
+- `midia_destruida` é única por (solicitacao_id, numero_serie) e `documento_emitido` é único por (solicitacao_id, tipo). O número e o código de verificação do documento também são únicos.
+- O índice `ux_rastreio_evento_inicial` (V400) impede que os eventos CRIADA e ACEITA se repitam na mesma solicitação. Os demais tipos de evento podem se repetir.
+- `ux_lancamento_match` e `ux_lancamento_documento` são índices únicos parciais que evitam cobrança duplicada.
+- `arquivo_compartilhado` aceita apenas os tipos de arquivo permitidos, com tamanho de 1 a 10485760 bytes, e exige que octet_length(conteudo) seja igual a tamanho.
+- `ponto_descarte.tipos_aceitos` mantém a lista CSV de enums que já existia. Normalizar essa lista em uma tabela associativa seria uma evolução possível, mas não foi feita nesta entrega.
 
 ## Recursos SQL, transações e ACID
 
-[sql-recursos.md](sql-recursos.md) documenta nomes, demonstrações e limites de `vw_acompanhamento_solicitacao`, `ponto_aceita_tipo`, `registrar_destinacao_pi` e `trg_auditar_status_solicitacao_pi`. A Function participa da validação do ponto; a Procedure participa de registrarDestinacao. A View é consultável para acompanhamento. A auditoria registra a conta SQL técnica, não prova identidade humana; a View security_invoker não oferece RLS por empresa. O aplicativo continua responsável por autorização por proprietário.
+A próxima parte deste relatório detalha os quatro recursos SQL criados na V601: a View `vw_acompanhamento_solicitacao`, a Function `ponto_aceita_tipo`, a Procedure `registrar_destinacao_pi` e a Trigger `trg_auditar_status_solicitacao_pi`. A Function é usada na validação do ponto escolhido, a Procedure é chamada pelo método registrarDestinacao e a View pode ser consultada para acompanhar as solicitações. A auditoria grava a conta SQL técnica, e não a pessoa que usou o sistema. Além disso, a View com security_invoker não filtra as linhas por empresa (RLS). Por isso, a autorização por proprietário continua sendo feita pela aplicação.
 
-Atomicidade: empresa/usuário e solicitação/itens em transação; no team bytes e referências participam do mesmo banco. Consistência: validações de domínio e PK/FK/check/unique. Isolamento: locks de solicitação, @Version e testes concorrentes em operações críticas; não alegar serialização de toda a aplicação. Durabilidade: commit/WAL do PostgreSQL; backup e recuperação continuam necessários contra falha do host. Fora do team, arquivos de disco não integram rollback SQL automaticamente.
+As propriedades ACID aparecem no projeto da seguinte forma:
+
+- Atomicidade: o cadastro de empresa e usuário e a criação da solicitação com seus itens acontecem dentro de uma transação. No perfil team, o conteúdo dos arquivos e as referências a eles ficam no mesmo banco e entram na mesma transação.
+- Consistência: as validações de domínio da aplicação se somam às chaves primárias e estrangeiras e às restrições CHECK e UNIQUE.
+- Isolamento: as operações críticas usam bloqueio da solicitação e controle de versão com @Version, e há testes concorrentes para elas. Esses controles foram aplicados às operações críticas, e não à aplicação inteira.
+- Durabilidade: depois do commit, o PostgreSQL mantém os dados por meio do WAL. Mesmo assim, backup e recuperação continuam necessários para o caso de falha da máquina anfitriã.
+
+Fora do perfil team, os arquivos gravados em disco não são desfeitos automaticamente quando a transação SQL sofre rollback.
 
 A documentação do PostgreSQL fundamenta os recursos do SGBD descritos nesta seção (PostgreSQL Global Development Group, 2026).
 
-As provas históricas anteriores ao fechamento de 24/11/2026 incluem testes de rollback/concorrência, Function/View/Procedure/Trigger no verify aprovado (229 unitários + 91 IT, zero falhas/erros/pulos). A destinação pela Procedure também foi exercitada no navegador; a restauração isolada foi executada. Detalhes em [testes](testes.md); não inferimos aprovação só pela presença de @Transactional.
+Antes do fechamento de 24/11/2026, o `verify` aprovado já incluía testes de rollback, de concorrência e dos quatro recursos SQL (Function, View, Procedure e Trigger), com 229 testes unitários e 91 testes de integração, sem falhas, erros ou testes pulados. Também testamos a destinação pela Procedure no navegador e executamos a restauração em um banco isolado. Os detalhes estão no documento de testes.
 
 ## Administração, permissões e recuperação
 
-Guia operacional: [banco-compartilhado-local.md](banco-compartilhado-local.md), [implantacao.md](implantacao.md) e scripts `infra/`. Separar operador de migração e papel da aplicação; nenhum segredo neste documento. Credencial SQL de aplicação é técnica e não deve ser tratada como identidade de usuário final; privilégios por proprietário continuam no serviço. Não publicar PostgreSQL na internet. Conectividade em duas máquinas permanece pendente até ensaio autorizado.
+Os procedimentos de operação estão nos guias de banco compartilhado local e de implantação e nos scripts da pasta `infra/`, e a última parte deste relatório resume esses procedimentos. Separamos o operador, que aplica as migrações, do papel usado pela aplicação, e nenhuma senha aparece neste documento. A credencial SQL da aplicação é técnica e não representa o usuário final, por isso as permissões por proprietário continuam sendo verificadas no serviço. O PostgreSQL não deve ser publicado na internet. A conexão a partir de uma segunda máquina ainda depende de um ensaio que não foi realizado.
 
-Política proposta: backup diário/pré-migração, retenção 7 diários/4 semanais fora do host, metas RPO 24h/RTO 2h, com restauração isolada medida antes de declarar metas atingidas. Team inclui bytes no dump; uploads legados em disco precisam cópia/importação explícita. Verificar hash/conteúdo de um documento e contagens ao restaurar. Não sobrescrever banco comum para ensaio.
+A política que propomos prevê backup diário e antes de cada migração, retenção de 7 cópias diárias e 4 semanais fora da máquina anfitriã e metas de RPO de 24 horas e RTO de 2 horas. Só vamos considerar essas metas atingidas depois de medir uma restauração isolada nessas condições. No perfil team, o conteúdo dos arquivos já vai no dump, enquanto uploads antigos que estejam em disco precisam ser copiados ou importados explicitamente. Ao restaurar, devem ser conferidos o hash e o conteúdo de um documento e as contagens das tabelas. O ensaio de restauração nunca deve sobrescrever o banco comum da equipe.
+
+## Evidência de recuperação e limites operacionais
+
+O arquivo `evidencias/restauracao-resumo.json` registra uma restauração local aprovada em 6,233 s. A restauração foi feita em um banco novo, com identificador isolado, que foi mantido para conferência. Esse banco tem 19 tabelas, contando a flyway_schema_history, e 3 arquivos que somam 19422 bytes. Os modelos e o dicionário descrevem 18 tabelas da aplicação e de infraestrutura, porque a tabela do Flyway é apenas técnica. Os quatro recursos SQL foram validados em testes, e o teste E2E com duas instâncias (`evidencias/e2e-duas-instancias.json`) mostrou duas JVMs no mesmo Windows usando os mesmos dados e arquivos.
+
+No fechamento de 24/11/2026, `verify spotless:check` passou com 236 testes unitários e 95 de integração, e o teste E2E no Chromium passou em 12 de 12 cenários. Os resultados estão em `evidencias/fechamento-20261124/testes-resumo.json` (testes Java) e `evidencias/fechamento-20261124/resultado.json` (ensaio entre instâncias locais).
+
+Ainda faltam algumas etapas para a operação compartilhada. Não criamos uma cópia fora da máquina anfitriã, então a retenção e as metas de RPO de 24 horas e RTO de 2 horas continuam sendo propostas. O ensaio foi local e usou um volume pequeno de dados, então o tempo medido não representa a recuperação depois de uma falha real nem a perda da máquina anfitriã. Também não testamos a conexão entre dois computadores, porque não tínhamos uma segunda máquina nem a mudança de firewall necessária. Os endereços de rede detectados até agora não são a configuração final.
 
 ## Referências
 
@@ -352,11 +373,3 @@ FACULDADE SENAI FATESG. **Projeto Integrador 2026-2: Engenharia de Software, 4º
 POSTGRESQL GLOBAL DEVELOPMENT GROUP. **PostgreSQL 16 documentation**. 2026. Disponível em: https://www.postgresql.org/docs/16/index.html. Acesso em: 23 nov. 2026.
 
 E-WASTE. **Migrations V1-V601 e contratos entre módulos**. Goiânia, 2026. Código-fonte e documentação, diretórios src/main/resources/db/migration e docs/contratos.md. Disponível em: https://github.com/mmsxdev/plataforma-ewaste. Acesso em: 26 nov. 2026.
-
-## Evidência de recuperação e limites operacionais
-
-[restauracao-resumo.json](evidencias/restauracao-resumo.json) registra restauração local aprovada em 6,233 s, banco novo com identificador isolado preservado para conferência: 19 tabelas incluindo flyway_schema_history, 3 arquivos/19422 bytes. Os modelos/dicionário descrevem 18 tabelas de aplicação/infra; a tabela Flyway é técnica. Os quatro recursos SQL foram validados em testes; E2E [duas instâncias](evidencias/e2e-duas-instancias.json) comprovou dados/arquivos comuns em duas JVMs no mesmo Windows.
-
-Não foi criada cópia fora do host; retenção e metas RPO24h/RTO2h seguem propostas. O tempo do ensaio não prevê recuperação de falha real nem comprova durabilidade contra perda do anfitrião. Sem segunda máquina e sem mudança administrativa de firewall, conectividade dos colegas permanece pendente; nenhum endereço de rede detectado é configuração final aprovada.
-
-No fechamento de 24/11/2026, `verify spotless:check` passou com 236 unitários + 95 IT e o E2E Chromium passou em 12/12. Evidências atuais: [resumo Java](evidencias/fechamento-20261124/testes-resumo.json) e [ensaio entre instâncias locais](evidencias/fechamento-20261124/resultado.json). Rede entre dois computadores continua pendente.

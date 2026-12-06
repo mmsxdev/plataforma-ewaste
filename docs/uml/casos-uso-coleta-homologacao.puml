@@ -1,0 +1,45 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam defaultFontSize 16
+skinparam packageStyle rectangle
+actor "Coletora autenticada" as Coletora
+actor Administrador
+rectangle "E-Waste — coleta e homologação" {
+  package "Execução da coleta" as Execucao {
+    usecase "Aceitar coleta" as Aceitar
+    usecase "Agendar coleta" as Agendar
+    usecase "Registrar retirada" as Retirada
+    usecase "Registrar destruição\nde mídia" as Midia
+    usecase "Registrar destinação" as Destinacao
+    usecase "Concluir coleta" as Concluir
+  }
+  package "Homologação da coletora" as Homologacao {
+    usecase "Enviar documento\nde homologação" as EnviarDocumento
+    usecase "Solicitar análise\nde homologação" as Homologar
+    usecase "Aprovar homologação" as Aprovar
+    usecase "Reprovar homologação" as Reprovar
+  }
+}
+' Linhas [hidden] só organizam a página; setas tracejadas são relações UML.
+Aceitar .down.> Agendar : <<precede>>
+Agendar .down.> Retirada : <<precede>>
+Midia .up.> Retirada : <<extend>>
+Midia -[hidden]down-> Destinacao
+Retirada .down.> Destinacao : <<precede>>
+Destinacao .down.> Concluir : <<precede>>
+EnviarDocumento .down.> Homologar : <<precede>>
+Homologar -[hidden]down-> Aprovar
+Aprovar -[hidden]down-> Reprovar
+Coletora --> Aceitar
+Coletora --> EnviarDocumento
+Administrador --> Aprovar
+Administrador --> Reprovar
+legend bottom
+Execução: somente coletora vencedora; conclusão exige retirada, destinação
+ e todas as mídias declaradas. Análise exige documentos obrigatórios válidos.
+Linha contínua: o ator inicia o caso. Seta <<precede>>: o caso de destino
+ só ocorre depois do caso de origem e continua com o mesmo ator.
+<<extend>>: destruição de mídia só quando a solicitação declara mídias.
+endlegend
+@enduml

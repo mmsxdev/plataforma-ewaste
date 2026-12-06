@@ -1,0 +1,49 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam defaultFontSize 16
+skinparam packageStyle rectangle
+actor Visitante
+actor "Geradora autenticada" as Geradora
+rectangle "E-Waste — acesso e descarte" {
+  package "Acesso e consulta" as Acesso {
+    usecase "Cadastrar empresa" as Cadastro
+    usecase "Autenticar conta" as Autenticar
+    usecase "Consultar pontos\nde coleta" as Pontos
+  }
+  package "Solicitação da geradora" as Geracao {
+    usecase "Identificar material" as Identificar
+    usecase "Classificar material" as Classificar
+    usecase "Solicitar descarte" as Solicitar
+    usecase "Consultar histórico\npróprio" as Historico
+    usecase "Corrigir solicitação\naberta" as Editar
+    usecase "Baixar documentos\npróprios" as Documentos
+  }
+}
+' Linhas [hidden] só organizam a página; setas tracejadas são relações UML.
+Cadastro .down.> Autenticar : <<precede>>
+Autenticar -[hidden]down-> Pontos
+Identificar -[hidden]down-> Classificar
+Classificar -[hidden]down-> Solicitar
+Solicitar -[hidden]down-> Historico
+Historico -[hidden]down-> Editar
+Editar -[hidden]down-> Documentos
+Visitante --> Cadastro
+Visitante --> Pontos
+Geradora --> Pontos
+Geradora --> Identificar
+Geradora --> Classificar
+Geradora --> Solicitar
+Geradora --> Historico
+Geradora --> Editar
+Geradora --> Documentos
+legend bottom
+Identificação e classificação são preenchidas no formulário de descarte.
+Consulta de pontos: filtros por cidade e categoria; ponto ativo e compatível.
+A coleta também pode ocorrer no endereço da geradora, sem ponto.
+Correção em ABERTA: somente descrição e identificação, pela geradora dona.
+Linha contínua: o ator inicia o caso. Seta <<precede>>: o caso de destino
+ só ocorre depois do caso de origem e continua com o mesmo ator.
+Identificar, classificar e solicitar: três casos da mesma geradora.
+endlegend
+@enduml

@@ -10,7 +10,12 @@
 .dados { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 0; }
 .dados dt { font-weight: 600; }
 .dados dd { margin: 0; }
-.itens-form { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px 16px; align-items: end; }
+.itens-form { display: grid; grid-template-columns: 2fr 1.5fr 1fr 1.5fr; gap: 8px 16px; align-items: end; min-width: 0; margin: 16px 0; padding: 16px; border: 1px solid #d8e3da; border-radius: 12px; }
+.itens-form legend { padding: 0 8px; font-weight: 700; }
+.itens-form > div { min-width: 0; }
+.itens-form > .erro, .itens-form > button { grid-column: 1 / -1; }
+.itens-form > button { justify-self: start; }
+@media (max-width: 900px) { .itens-form { grid-template-columns: 1fr 1fr; } }
 .erro { color: #872b17; font-size: .85rem; margin-top: 4px; display: block; }
 .dica { color: #526c5b; font-size: .85rem; }
 .linha-check { display: flex; align-items: center; gap: 8px; margin-top: 16px; }

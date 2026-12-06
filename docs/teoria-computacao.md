@@ -2,24 +2,24 @@
 
 ## 1 Introdução
 
-O aplicativo E-Waste registra materiais e acompanha descarte. Este relatório relaciona requisitos concretos à lógica matemática e demonstra criptografia didática. Os requisitos acadêmicos estão no documento oficial (Faculdade SENAI FATESG, 2026, p. 4-5). A identificação da implementação e dos resultados está em [rastreabilidade](rastreabilidade.md).
+O aplicativo E-Waste registra materiais eletrônicos e acompanha o descarte desses materiais. Neste relatório, relacionamos requisitos concretos do sistema à lógica matemática e apresentamos um exemplo didático de criptografia. Os requisitos acadêmicos seguem o documento oficial do Projeto Integrador (Faculdade SENAI FATESG, 2026, p. 4-5). A relação entre cada requisito, o código que o implementa e os testes correspondentes está no documento de rastreabilidade do projeto (rastreabilidade.md).
 
 ## 2 Parte I — Lógica aplicada a requisitos
 
-Domínio: usuários u, solicitações s, pontos p e documentos d; Auth(u) significa sessão válida, Dona(u,s) liga empresa do usuário à geradora, Vencedora(u,s) liga empresa do usuário à coletora que aceitou s e Aberta(s) é status ABERTA. Os conectivos seguem a lógica proposicional e de predicados (Rosen, 2019). As fórmulas especificam quando uma operação é permitida; não tornam uma chamada inválida segura por si só.
+Trabalhamos com o seguinte domínio: usuários u, solicitações s, pontos p e documentos d. O predicado Auth(u) indica que o usuário tem uma sessão válida. Dona(u,s) indica que a empresa do usuário é a geradora da solicitação, e Vencedora(u,s) indica que a empresa do usuário é a coletora que aceitou s. Aberta(s) indica que a solicitação está com status ABERTA. Os conectivos seguem a lógica proposicional e de predicados apresentada por Rosen (2019). As fórmulas descrevem quando uma operação é permitida; quem impede de fato uma chamada indevida é o código que verifica essas condições.
 
 | Regra / requisito | Formalização | Interpretação e código relacionado |
 | --- | --- | --- |
-| RN01 / RF01 | Cadastrar(u) ⇒ EmailLivre(u) ∧ CnpjLivre(u) ∧ DadosValidos(u) | CadastroService e restrições de unicidade; uma verificação prévia não elimina corrida, o banco decide unicidade. |
-| RN02 / RF06 | VerHistorico(u,s) ⇒ Auth(u) ∧ (Dona(u,s) ∨ Vencedora(u,s)) | SolicitacaoController mostra a linha do tempo à geradora dona e ColetaController à coletora vencedora; outra empresa do mesmo perfil recebe 404 e o perfil errado recebe 403. |
-| RN03 / RF05 | CriarComPonto(s,p) ⇒ Ativo(p) ∧ Aceita(p,Categoria(s)) | Ponto selecionado precisa estar válido; legado sem ponto é uma exceção de compatibilidade, não teste de ponto ativo. |
-| RN05 / RF07 | Editar(u,s) ⇔ Auth(u) ∧ PerfilGeradora(u) ∧ Dona(u,s) ∧ Aberta(s) | Edição restrita a descrição/identificação; lock e rechecagem impedem transição concorrente silenciosa. |
-| RN06 / RF10 | Concluir(s) ⇒ Coletada(s) ∧ Destinada(s) ∧ (TemMidias(s) ⇒ TodasRegistradas(s)) | RastreioService.concluir e teste regraR3ExigeColetaDestinacaoETodasAsMidias; ausência de mídias torna a implicação interna verdadeira, sem dispensar coleta/destinação. |
-| RN07 / RF08 | Baixar(u,d) ⇒ Auth(u) ∧ GeradoraDona(u,d) | DocumentoService e rota restrita. Conhecer ID não é autorização. |
+| RN01 / RF01 | Cadastrar(u) ⇒ EmailLivre(u) ∧ CnpjLivre(u) ∧ DadosValidos(u) | Implementada no CadastroService e nas restrições de unicidade do banco. A verificação feita antes de gravar não resolve o caso de dois cadastros simultâneos, por isso quem decide a unicidade é o banco. |
+| RN02 / RF06 | VerHistorico(u,s) ⇒ Auth(u) ∧ (Dona(u,s) ∨ Vencedora(u,s)) | O SolicitacaoController mostra a linha do tempo para a geradora dona, e o ColetaController mostra para a coletora vencedora. Outra empresa do mesmo perfil recebe 404, e um usuário de perfil errado recebe 403. |
+| RN03 / RF05 | CriarComPonto(s,p) ⇒ Ativo(p) ∧ Aceita(p,Categoria(s)) | O ponto selecionado precisa estar ativo e aceitar a categoria da solicitação. Solicitações antigas sem ponto continuam aceitas por compatibilidade e não passam por essa verificação. |
+| RN05 / RF07 | Editar(u,s) ⇔ Auth(u) ∧ PerfilGeradora(u) ∧ Dona(u,s) ∧ Aberta(s) | A edição se limita à descrição e à identificação. O bloqueio do registro e uma nova verificação do status impedem que uma mudança de estado concorrente passe despercebida. |
+| RN06 / RF10 | Concluir(s) ⇒ Coletada(s) ∧ Destinada(s) ∧ (TemMidias(s) ⇒ TodasRegistradas(s)) | Implementada em RastreioService.concluir e verificada pelo teste regraR3ExigeColetaDestinacaoETodasAsMidias. Quando não há mídias, a implicação interna é verdadeira, mas a coleta e a destinação continuam obrigatórias. |
+| RN07 / RF08 | Baixar(u,d) ⇒ Auth(u) ∧ GeradoraDona(u,d) | Implementada no DocumentoService e em uma rota restrita. Saber o ID de um documento não dá permissão para baixá-lo. |
 
 ### 2.1 Tabela-verdade de edição
 
-Fixando sessão e perfil válidos, D = Dona(u,s), A = Aberta(s), P = D ∧ A:
+Considerando que a sessão e o perfil já são válidos, chamamos D = Dona(u,s), A = Aberta(s) e P = D ∧ A:
 
 | D | A | P |
 | --- | --- | --- |
@@ -28,11 +28,11 @@ Fixando sessão e perfil válidos, D = Dona(u,s), A = Aberta(s), P = D ∧ A:
 | V | F | F |
 | V | V | V |
 
-O último caso é o único permitido. A ausência de sessão/perfil válido torna a condição completa falsa mesmo se D e A forem verdadeiros.
+Só o último caso permite a edição. Se a sessão ou o perfil não forem válidos, a condição completa fica falsa mesmo com D e A verdadeiros.
 
 ### 2.2 Tabela-verdade de mídias para conclusão
 
-Fixando coleta e destinação já registradas, M = TemMidias(s), T = TodasRegistradas(s), P = ¬M ∨ T, equivalente a M ⇒ T:
+Considerando que a coleta e a destinação já foram registradas, chamamos M = TemMidias(s), T = TodasRegistradas(s) e P = ¬M ∨ T, que é equivalente a M ⇒ T:
 
 | M | T | ¬M ∨ T |
 | --- | --- | --- |
@@ -41,11 +41,11 @@ Fixando coleta e destinação já registradas, M = TemMidias(s), T = TodasRegist
 | V | F | F |
 | V | V | V |
 
-Na semântica do aplicativo, T é a correspondência entre a quantidade declarada e a registrada. Sem mídias declaradas não há o que registrar, e a fórmula é verdadeira por vacuidade: as linhas com M falso mostram a implicação, não um caso de uso diferente. O teste real também verifica coleta e destinação, pois a tabela fixa essas premissas.
+No aplicativo, T significa que a quantidade de mídias declarada é igual à quantidade registrada. Se nenhuma mídia foi declarada, não há nada a registrar e a fórmula é verdadeira por vacuidade. As linhas com M falso mostram esse comportamento da implicação e não representam um caso de uso diferente. Como a tabela parte do pressuposto de que coleta e destinação já existem, o teste real também verifica essas duas condições.
 
 ### 2.3 Tabela-verdade de consulta ao histórico
 
-A = Auth(u), D = Dona(u,s), C = Vencedora(u,s) e P = A ∧ (D ∨ C):
+Chamamos A = Auth(u), D = Dona(u,s), C = Vencedora(u,s) e P = A ∧ (D ∨ C):
 
 | A | D | C | P |
 | --- | --- | --- | --- |
@@ -58,37 +58,37 @@ A = Auth(u), D = Dona(u,s), C = Vencedora(u,s) e P = A ∧ (D ∨ C):
 | V | V | F | V |
 | V | V | V | V |
 
-Sem sessão, nenhuma combinação permite a consulta. Com sessão, basta ser a geradora dona ou a coletora vencedora; a disjunção é inclusiva. As linhas com D e C verdadeiros não ocorrem no aplicativo, porque uma empresa é GERADORA ou COLETORA (CHECK em `empresa.tipo`); elas completam a tabela lógica.
+Sem sessão, nenhuma combinação permite a consulta. Com sessão, basta ser a geradora dona ou a coletora vencedora, já que a disjunção é inclusiva. As linhas em que D e C são verdadeiros ao mesmo tempo não acontecem no aplicativo, porque uma empresa é GERADORA ou COLETORA (há um CHECK em `empresa.tipo`). Mantivemos essas linhas apenas para completar a tabela lógica.
 
 ### 2.4 Ambiguidades e consistência
 
-Os requisitos selecionados apresentam os seguintes pontos de análise:
+Ao analisar os requisitos selecionados, encontramos os seguintes pontos:
 
-a) ambiguidade: “usuário” não especifica pessoa física ou representante de empresa; o projeto preserva B2B, aceito pelos professores conforme equipe.md;
+a) ambiguidade: o enunciado fala em “usuário” sem dizer se é uma pessoa física ou o representante de uma empresa. Mantivemos o modelo B2B, que foi aceito pelos professores;
 
-b) ambiguidade: “entrega ou coleta” não determina se ambos os modos são obrigatórios;
+b) ambiguidade: a expressão “entrega ou coleta” não deixa claro se os dois modos são obrigatórios;
 
-c) ambiguidade: “atualização de dados” não diz em quais estados os campos podem mudar; RN05 explicita o limite, com edição só de descrição e identificação e só em ABERTA;
+c) ambiguidade: “atualização de dados” não diz em quais estados os campos podem ser alterados. A RN05 define esse limite: só a descrição e a identificação podem ser editadas, e apenas enquanto a solicitação está ABERTA;
 
-d) ambiguidade: ponto selecionado não significa coletora vencedora; o roteamento B2B permanece separado do local informado;
+d) ambiguidade: escolher um ponto de coleta não significa escolher a coletora vencedora. Por isso, o roteamento B2B das solicitações é tratado separadamente do local informado;
 
-e) contradição aparente: lida isoladamente, a funcionalidade 7 do enunciado (consulta, atualização e organização dos dados) permitiria gerenciar qualquer registro, o que conflita com a funcionalidade 8 (controle de acesso e proteção); RN02, RN05 e RN07 restringem cada operação à dona ou à vencedora, e as duas exigências passam a valer juntas;
+e) contradição aparente: lida sozinha, a funcionalidade 7 do enunciado (consulta, atualização e organização dos dados) permitiria gerenciar qualquer registro, o que entra em conflito com a funcionalidade 8 (controle de acesso e proteção). As regras RN02, RN05 e RN07 restringem cada operação à empresa dona ou à vencedora, e assim as duas exigências podem valer ao mesmo tempo;
 
-f) inconsistência potencial: voltar uma solicitação CONCLUIDA a um estado anterior comprometeria o histórico e os documentos emitidos; RN04 só permite avançar, e `TransicoesSolicitacao` recusa regressões;
+f) inconsistência potencial: se uma solicitação CONCLUIDA pudesse voltar a um estado anterior, o histórico e os documentos já emitidos ficariam comprometidos. A RN04 só permite avançar, e a classe `TransicoesSolicitacao` recusa regressões;
 
-g) inconsistência encontrada nesta revisão: a versão anterior formalizava VerHistorico só para a geradora dona, mas a coletora vencedora também consulta a linha do tempo da coleta; como a fórmula é condição necessária, o código a violava, e RN02 passou a usar Dona ∨ Vencedora, como mostra a tabela-verdade de consulta ao histórico.
+g) inconsistência encontrada durante a revisão: a primeira versão da fórmula de VerHistorico considerava apenas a geradora dona, mas a coletora vencedora também consulta a linha do tempo da coleta. Como a fórmula é uma condição necessária, o código estava em desacordo com ela. Corrigimos a RN02 para usar Dona ∨ Vencedora, como mostra a tabela-verdade de consulta ao histórico.
 
-As inconsistências de datas e grupos do PDF estão em requisitos.md e não foram corrigidas silenciosamente. A confirmação geral do usuário sobre as interpretações e as datas adotadas está registrada em equipe.md; as contradições do documento original permanecem identificadas.
+Também encontramos inconsistências de datas e de grupos no PDF do enunciado. Elas estão descritas no documento de requisitos (requisitos.md), junto com as interpretações e datas que a equipe adotou.
 
-As regras revisadas são satisfatíveis em conjunto. Por exemplo, a geradora dona edita a solicitação enquanto ela está ABERTA (D e A verdadeiros na tabela-verdade de edição) e, depois da conclusão, ela e a coletora vencedora consultam o histórico. Não se constatou contradição formal entre as seis fórmulas.
+As regras revisadas podem ser satisfeitas ao mesmo tempo. Por exemplo, a geradora dona edita a solicitação enquanto ela está ABERTA (D e A verdadeiros na tabela-verdade de edição) e, depois da conclusão, ela e a coletora vencedora consultam o histórico. Não encontramos contradição formal entre as seis fórmulas.
 
 ## 3 Parte II — Teoria dos Números e criptografia
 
-Nome/e-mail do responsável, telefone/endereço, senha, localização e documentos/evidências precisam proteção conforme finalidade e acesso (Stallings, 2017). No aplicativo, senha é protegida por **hash BCrypt**, que não se descriptografa; SHA-256 verifica integridade de documentos, não cifra seu conteúdo. HTTPS/SMB e proteção dos hosts dependem do ambiente. O exemplo a seguir **não está integrado à autenticação e não deve proteger dados reais**.
+O aplicativo guarda dados que precisam de proteção de acordo com a finalidade e com quem pode acessá-los: nome e e-mail do responsável, telefone, endereço, senha, localização, documentos e evidências (Stallings, 2017). A senha é protegida por **hash BCrypt**, que não pode ser descriptografado. Os documentos usam SHA-256 para verificar a integridade, o que não cifra o conteúdo. O uso de HTTPS e SMB e a proteção dos servidores dependem do ambiente onde o sistema é instalado. O exemplo a seguir é apenas didático: ele não faz parte da autenticação e não deve ser usado para proteger dados reais.
 
 ### 3.1 Conceitos
 
-Divisibilidade: a divide b se existe inteiro k com b = ak. Primos possuem exatamente os divisores positivos 1 e eles próprios. O MDC identifica coprimalidade, necessária para o inverso modular usado aqui. Congruência a ≡ b (mod n) significa n divide a−b; aritmética modular opera com classes de restos. A dificuldade de fatorar produtos grandes é parte da motivação do RSA (Rivest; Shamir; Adleman, 1978), mas os números minúsculos deste exemplo são deliberadamente inseguros. Os conceitos seguem Rosen (2019).
+Dizemos que a divide b quando existe um inteiro k tal que b = ak. Um número primo tem exatamente dois divisores positivos: 1 e ele mesmo. O MDC permite saber se dois números são coprimos, condição necessária para calcular o inverso modular usado no exemplo. A congruência a ≡ b (mod n) significa que n divide a−b, e a aritmética modular trabalha com as classes de restos da divisão por n. A dificuldade de fatorar produtos de primos grandes é uma das bases do RSA (Rivest; Shamir; Adleman, 1978). Os números do nosso exemplo são pequenos de propósito, para que as contas possam ser feitas à mão, e por isso não oferecem segurança. Os conceitos seguem Rosen (2019).
 
 | Conceito | Onde aparece no exemplo |
 | --- | --- |
@@ -99,21 +99,21 @@ Divisibilidade: a divide b se existe inteiro k com b = ak. Primos possuem exatam
 
 ### 3.2 Exemplo RSA calculável à mão
 
-Escolhemos p=5 e q=11 (primos distintos), n=pq=55 e φ(n)=(p−1)(q−1)=40. Escolhemos e=3. Pelo algoritmo de Euclides: 40=13·3+1 e 3=3·1+0; o último resto não nulo é 1, portanto MDC(3,40)=1. Da identidade 1=40−13·3, o inverso de 3 módulo 40 é −13 ≡ 27. Logo d=27 e ed=81=2·40+1 ≡1 (mod 40). Chave pública (e,n)=(3,55); privada (d,n)=(27,55). Em uso real p, q e φ(n) não seriam divulgados: quem fatora n calcula φ(n) e, com ele, d.
+Escolhemos os primos distintos p=5 e q=11, o que dá n=pq=55 e φ(n)=(p−1)(q−1)=40. Em seguida, escolhemos e=3. Pelo algoritmo de Euclides, 40=13·3+1 e 3=3·1+0. O último resto não nulo é 1, portanto MDC(3,40)=1. Da identidade 1=40−13·3, o inverso de 3 módulo 40 é −13 ≡ 27. Assim, d=27 e ed=81=2·40+1 ≡1 (mod 40). A chave pública é (e,n)=(3,55) e a chave privada é (d,n)=(27,55). Em um uso real, p, q e φ(n) seriam mantidos em segredo, porque quem consegue fatorar n calcula φ(n) e, a partir dele, encontra d.
 
-Mensagem numérica fictícia m=7, com 0≤m<n e MDC(7,55)=1. Cifragem c=m^e mod n: 7³=343=6·55+13, então **c=13**.
+Usamos como mensagem o número fictício m=7, que satisfaz 0≤m<n e MDC(7,55)=1. A cifragem é c=m^e mod n: 7³=343=6·55+13, então **c=13**.
 
-Decifragem por quadrados sucessivos: 13²=169 ≡4; 13⁴≡16; 13⁸≡256≡36; 13¹⁶≡1296≡31 (mod 55). Como 27=16+8+2+1:
+Para decifrar, calculamos 13²⁷ mod 55 por quadrados sucessivos: 13²=169 ≡4; 13⁴≡16; 13⁸≡256≡36; 13¹⁶≡1296≡31 (mod 55). Como 27=16+8+2+1, temos:
 
 13²⁷ ≡31·36·4·13 ≡16·4·13 ≡9·13 ≡117 ≡ **7** (mod 55).
 
-Checagem dos restos: 31·36=1116=20·55+16; 16·4=64=55+9; 9·13=117=2·55+7. Recuperamos m. Pela relação ed=1+2φ(n), o teorema de Euler para m coprimo a n também justifica m^ed ≡m. A prova geral de RSA não se limita a esta escolha coprima; este relatório demonstra este caso específico.
+Conferindo os restos: 31·36=1116=20·55+16; 16·4=64=55+9; 9·13=117=2·55+7. Recuperamos, portanto, a mensagem m. Como ed=1+2φ(n) e m é coprimo a n, o teorema de Euler também justifica que m^ed ≡m. A demonstração geral do RSA vale também para mensagens que não são coprimas a n, mas aqui mostramos apenas este caso.
 
-As contas também estão feitas à mão em Java, sem BigInteger nem biblioteca de criptografia: `RsaManual` (`src/main/java/br/com/ewaste/shared/cripto`) calcula o MDC por Euclides, o inverso pelo Euclides estendido e a potência modular por quadrados sucessivos, a mesma sequência 13², 13⁴, 13⁸ e 13¹⁶ usada acima. O teste `RsaManualTest.exemploDoRelatorioCifra7Em13EVoltaPara7` confere n = 55, d = 27, c = 13 e a volta para m = 7; outro teste cifra um texto letra por letra, o que mostra o limite do método: a mesma letra sempre vira o mesmo número. Registrar execução em testes.md; não confundir expectativa matemática com teste de segurança do aplicativo. Não há padding, tamanho de chave seguro, gestão de chaves ou codificação de mensagens neste exemplo.
+Também implementamos essas contas em Java, sem BigInteger e sem biblioteca de criptografia. A classe `RsaManual` (`src/main/java/br/com/ewaste/shared/cripto`) calcula o MDC pelo algoritmo de Euclides, o inverso pelo Euclides estendido e a potência modular por quadrados sucessivos, seguindo a mesma sequência 13², 13⁴, 13⁸ e 13¹⁶ usada acima. O teste `RsaManualTest.exemploDoRelatorioCifra7Em13EVoltaPara7` confere n = 55, d = 27, c = 13 e a volta para m = 7. Outro teste cifra um texto letra por letra e mostra um limite do método: a mesma letra sempre vira o mesmo número. O resultado da execução desses testes fica registrado no documento de testes (testes.md). Esses testes conferem as contas, e não a segurança do aplicativo. O exemplo também não tem padding, tamanho de chave seguro, gestão de chaves nem codificação de mensagens.
 
 ## 4 Conclusão
 
-A formalização expõe premissas de autorização/estado e evita interpretar condições isoladas como autorização completa. A própria revisão mostrou isso: ao conferir a fórmula da consulta ao histórico contra o código, a equipe encontrou o caso da coletora vencedora, que a regra escrita não cobria. O exemplo matemático mostra primos, MDC e congruências participando da construção de chaves e da recuperação da mensagem. A proteção efetiva do aplicativo depende de mecanismos e operação apropriados, não deste RSA didático.
+Formalizar as regras nos obrigou a deixar claras as condições de autorização e de estado de cada operação, e mostrou que uma condição isolada não basta para autorizar uma ação. Isso ficou evidente na própria revisão: ao comparar a fórmula da consulta ao histórico com o código, encontramos o caso da coletora vencedora, que a regra escrita não cobria. Na Parte II, o exemplo mostrou como primos, MDC e congruências participam da construção das chaves e da recuperação da mensagem. A proteção real do aplicativo depende do BCrypt, do controle de acesso e da configuração do ambiente, e não deste RSA didático.
 
 ## Referências
 

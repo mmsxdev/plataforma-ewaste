@@ -51,7 +51,7 @@
     "css_zoom_200": "ensaio adicional; nao foi usado como prova de zoom nativo"
   },
   "zoom_nativo": {
-    "metodo": "chrome.tabs.setZoom + getZoom=2, Chromium isolado, sem CSS zoom",
+    "metodo": "zoom nativo do navegador em 200% (Chromium via Playwright), sem zoom CSS",
     "telas": 4,
     "zoom_confirmado": 2,
     "rolagem_horizontal": false,

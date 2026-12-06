@@ -1,40 +1,82 @@
 @startuml
 !pragma layout smetana
-left to right direction
+top to bottom direction
+skinparam defaultFontSize 16
+skinparam packageStyle rectangle
 actor Visitante
 actor "Geradora autenticada" as Geradora
 actor "Coletora autenticada" as Coletora
 actor Administrador
 rectangle "E-Waste" {
-  usecase "Cadastrar empresa / autenticar" as Cadastro
-  usecase "Consultar pontos e categorias" as Pontos
-  usecase "Identificar/classificar materiais\ne solicitar descarte" as Solicitar
-  usecase "Consultar histórico próprio" as Historico
-  usecase "Corrigir descrição/identificação\nem ABERTA" as Editar
-  usecase "Aceitar e agendar coleta" as Aceitar
-  usecase "Registrar retirada, mídias,\ndestinação e concluir" as Concluir
-  usecase "Baixar documentos próprios" as Documentos
-  usecase "Enviar documentos e pedir análise" as Homologar
-  usecase "Aprovar ou reprovar homologação" as Analisar
+  package "Acesso e consulta" as Acesso {
+    usecase "Cadastrar empresa" as Cadastro
+    usecase "Autenticar conta" as Autenticar
+    usecase "Consultar pontos\nde coleta" as Pontos
+  }
+  package "Solicitação da geradora" as Geracao {
+    usecase "Identificar material" as Identificar
+    usecase "Classificar material" as Classificar
+    usecase "Solicitar descarte" as Solicitar
+    usecase "Consultar histórico\npróprio" as Historico
+    usecase "Corrigir solicitação\naberta" as Editar
+    usecase "Baixar documentos\npróprios" as Documentos
+  }
+  package "Execução da coleta" as Execucao {
+    usecase "Aceitar coleta" as Aceitar
+    usecase "Agendar coleta" as Agendar
+    usecase "Registrar retirada" as Retirada
+    usecase "Registrar destruição\nde mídia" as Midia
+    usecase "Registrar destinação" as Destinacao
+    usecase "Concluir coleta" as Concluir
+  }
+  package "Homologação da coletora" as Homologacao {
+    usecase "Enviar documento\nde homologação" as EnviarDocumento
+    usecase "Solicitar análise\nde homologação" as Homologar
+    usecase "Aprovar homologação" as Aprovar
+    usecase "Reprovar homologação" as Reprovar
+  }
 }
+' Linhas [hidden] só organizam a página; setas tracejadas são relações UML.
+Cadastro .down.> Autenticar : <<precede>>
+Autenticar -[hidden]down-> Pontos
+Identificar -[hidden]down-> Classificar
+Classificar -[hidden]down-> Solicitar
+Solicitar -[hidden]down-> Historico
+Historico -[hidden]down-> Editar
+Editar -[hidden]down-> Documentos
+Aceitar .down.> Agendar : <<precede>>
+Agendar .down.> Retirada : <<precede>>
+Midia .up.> Retirada : <<extend>>
+Retirada .down.> Destinacao : <<precede>>
+Destinacao .down.> Concluir : <<precede>>
+EnviarDocumento .down.> Homologar : <<precede>>
+Homologar -[hidden]down-> Aprovar
+Aprovar -[hidden]down-> Reprovar
+Acesso -[hidden]right-> Geracao
+Geracao -[hidden]down-> Homologacao
 Visitante --> Cadastro
 Visitante --> Pontos
 Geradora --> Pontos
+Geradora --> Identificar
+Geradora --> Classificar
 Geradora --> Solicitar
 Geradora --> Historico
 Geradora --> Editar
 Geradora --> Documentos
 Coletora --> Aceitar
-Coletora --> Concluir
-Coletora --> Homologar
-Administrador --> Analisar
-note right of Administrador
-Aprovação/reprovação possuem tela.
-Suspensão não tem ação na interface.
-Permissão SQL não substitui autorização do aplicativo.
-end note
-note bottom of Solicitar
-Ponto selecionado ativo e compatível.
-Coleta no endereço sem ponto preservada.
-end note
+Coletora --> EnviarDocumento
+Administrador --> Aprovar
+Administrador --> Reprovar
+legend bottom
+Identificação e classificação são preenchidas no formulário de descarte.
+Consulta de pontos: filtros por cidade e categoria; ponto ativo e compatível.
+A coleta também pode ocorrer no endereço da geradora, sem ponto.
+Correção em ABERTA: somente descrição e identificação, pela geradora dona.
+Execução: somente coletora vencedora; conclusão exige retirada, destinação
+ e todas as mídias declaradas. Análise exige documentos obrigatórios válidos.
+Linha contínua: o ator inicia o caso. Seta <<precede>>: o caso de destino
+ só ocorre depois do caso de origem e continua com o mesmo ator.
+<<extend>>: destruição de mídia só quando a solicitação declara mídias.
+Identificar, classificar e solicitar: três casos da mesma geradora.
+endlegend
 @enduml
