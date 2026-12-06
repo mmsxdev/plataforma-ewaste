@@ -32,8 +32,7 @@ note bottom of Banco
 Aplicações team não executam Flyway.
 HTTP é local; TLS da conexão DB deve ser
 decidido/configurado conforme rede.
-Bases locais preservadas até restauração na VPS conferida.
+Bases locais mantidas até a restauração na VPS ser conferida.
 Felipe responde pelos backups; cópia externa deve sair da VPS.
-Não demonstra transferência executada ou implantação pública.
 end note
 @enduml

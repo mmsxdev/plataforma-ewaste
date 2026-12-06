@@ -1,8 +1,8 @@
 # Roteiro de estudo e apresentação — Davi
 
-Planejamento de 27/11/2026. Entrega em 05/12/2026 às 23h59 e apresentação em 07/12/2026. A presença e a avaliação individual seguem o documento oficial; estudo, ensaio e presença não ficam registrados como realizados até Davi executá-los.
+Planejamento feito em 27/11/2026. A entrega é em 05/12/2026 às 23h59 e a apresentação em 07/12/2026. Presença e avaliação individual seguem o documento oficial da disciplina. Este roteiro é o plano de estudo; o que o Davi realizar será anotado depois.
 
-Foco definido em [equipe.md](equipe.md): requisitos e critérios de aceitação, solicitação e roteamento, integração banco → AVL. Entrega técnica do módulo em [entrega-dev3.md](entrega-dev3.md).
+O foco do Davi, definido em [equipe.md](equipe.md), é requisitos e critérios de aceitação, solicitação e roteamento, e a integração do banco com a AVL. A entrega técnica do módulo está em [entrega-dev3.md](entrega-dev3.md).
 
 ## Trilha no portal
 
@@ -16,9 +16,9 @@ Portal: https://ensino-ewaste.rohnelt.dev . A senha não faz parte do repositór
 
 ## Demonstração individual
 
-Conforme o [roteiro individual](testes.md#roteiro-individual): uma história, a UML e a implementação dela, uma decisão explicada e um teste com resultado obtido.
+Segue o [roteiro individual](testes.md#roteiro-individual): uma história, a UML e a implementação dela, uma decisão explicada e um teste com o resultado obtido.
 
-**Principal: RF10 / CA10, aceite da coleta.**
+**Exemplo principal: RF10 / CA10, aceite da coleta.**
 
 1. História: a primeira coletora apta assume a coleta; as demais são recusadas ([requisitos.md](requisitos.md)).
 2. UML: casos de uso separados "Aceitar coleta" e "Agendar coleta" (`docs/uml/casos-uso.puml`) e a atividade "Coletora apta aceita e agenda" (`docs/uml/atividades.puml`).
@@ -26,7 +26,7 @@ Conforme o [roteiro individual](testes.md#roteiro-individual): uma história, a 
 4. Decisão: o aceite é um único `UPDATE solicitacao SET status = 'ACEITA', coletora_id = :coletoraId ... WHERE id = :id AND status = 'ABERTA'`. O banco só deixa uma das atualizações encontrar a linha ainda ABERTA: quem recebe 1 venceu, quem recebe 0 chegou depois. Uma leitura seguida de gravação na aplicação deixaria duas coletoras lerem ABERTA ao mesmo tempo.
 5. Teste: `AceiteConcorrenteIT.duasColetorasAoMesmoTempoExatamenteUmaVence` (T11), com PostgreSQL real.
 
-**Alternativa: RF09 / CA09, acessibilidade (T14).** Auditoria, correção e reteste na seção "Auditoria de acessibilidade (T14)" de [testes.md](testes.md), trazida pelos PRs #26 e #28. Decisão: com o mapa em foco, Enter marca o centro, complementando as coordenadas manuais do #25. Teste: `SolicitacaoControllerTest.errosFicamAssociadosAosCamposParaLeitorDeTela` (#28), escrito antes da correção.
+**Exemplo alternativo: RF09 / CA09, acessibilidade (T14).** A auditoria, a correção e o reteste estão na seção "Auditoria de acessibilidade (T14)" de [testes.md](testes.md), que veio dos PRs #26 e #28. Decisão: com o mapa em foco, a tecla Enter marca o centro, o que complementa as coordenadas manuais do #25. Teste: `SolicitacaoControllerTest.errosFicamAssociadosAosCamposParaLeitorDeTela` (#28), escrito antes da correção.
 
 ## Estrutura de Dados II
 
@@ -35,7 +35,7 @@ Relatório: [estrutura-dados.md](estrutura-dados.md). Código: `src/main/java/br
 1. Fator de balanceamento: altura da subárvore esquerda menos a da direita. Fora de -1 a 1, a árvore rotaciona.
 2. Esquerda pesada: caso LL, rotação simples à direita; caso LR, rotação à esquerda no filho e depois à direita. Direita pesada é o espelho (RR e RL).
 3. Custo: busca e inserção O(log n) porque a altura fica logarítmica; percurso em ordem O(n); filtro por cidade ou categoria continua O(n), porque a chave é o ID.
-4. Limite: a árvore é montada a cada consulta a partir do banco, que continua sendo a fonte da verdade; não há ganho alegado contra uma consulta SQL indexada.
+4. Limite: a árvore é montada a cada consulta a partir do banco, que continua sendo a fonte da verdade. Não dizemos que ela é mais rápida que uma consulta SQL com índice.
 
 ## Perguntas de ensaio
 

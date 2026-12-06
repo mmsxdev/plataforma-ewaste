@@ -48,7 +48,7 @@ Referências por caminho são lógicas,
 sem FK para tabela de arquivos.
 end note
 note bottom of Plano
-Cobrança/notificações: estrutura herdada,
-não requisito mínimo nem fluxo final garantido.
+Cobrança e notificações: estrutura herdada
+da base, fora do escopo mínimo do PI.
 end note
 @enduml

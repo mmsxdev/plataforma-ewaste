@@ -1,6 +1,6 @@
 # Plataforma E-Waste
 
-Protótipo acadêmico B2B para o Projeto Integrador do 4º período de Engenharia de Software da Faculdade SENAI FATESG, 2026-2. Conecta empresas geradoras a pontos de recebimento e coletoras homologadas. Permite identificar/classificar materiais, consultar pontos por cidade/categoria, solicitar coleta e acompanhar histórico. A primeira coletora apta que aceitar assume a operação. Ao concluir coleta, destinação e mídias previstas, emite CDF, laudo e certificado simulados. O recorte B2B é preservado da base e sua aceitação foi confirmada pelos professores em 24/11/2026; registro das confirmações em docs/equipe.md.
+Protótipo acadêmico B2B desenvolvido no Projeto Integrador do 4º período de Engenharia de Software da Faculdade SENAI FATESG (2026-2). O objetivo do E-Waste é organizar o descarte de resíduos eletrônicos, conectando empresas geradoras a pontos de recebimento e a coletoras homologadas. Pelo sistema, a empresa identifica e classifica os materiais, consulta pontos por cidade e categoria, solicita a coleta e acompanha o histórico. A primeira coletora apta que aceitar a solicitação assume a operação. Quando a coleta, a destinação e as mídias previstas são concluídas, o sistema emite CDF, laudo e certificado simulados. O recorte B2B foi confirmado pelos professores em 24/11/2026, como registrado em [docs/equipe.md](docs/equipe.md).
 
 > Projeto acadêmico. Não há integração SINIR/IBAMA ou cobrança implementada, e os documentos gerados levam a marca "documento simulado".
 
@@ -12,7 +12,7 @@ Java 21 · Spring Boot 3.5 (Web, Thymeleaf, Security, Data JPA, Validation) · P
 
 - Git
 - JDK 21 (ex.: [Temurin](https://adoptium.net/))
-- Docker Desktop na anfitriã e para Testcontainers; clientes da aplicação não precisam subir PostgreSQL
+- Docker Desktop, necessário na máquina que hospeda o banco e para rodar os testes com Testcontainers (quem só usa a aplicação não precisa subir o PostgreSQL)
 - IntelliJ IDEA Community ou VS Code com Extension Pack for Java
 - DBeaver (opcional, para consultar o banco)
 
@@ -20,7 +20,7 @@ Você **não** precisa instalar o Maven: use o `mvnw` do projeto.
 
 ## Como rodar
 
-A equipe utiliza um único PostgreSQL na anfitriã. Os clientes precisam de Java 21 e conexão LAN/VPN; Docker é necessário na anfitriã e para executar os testes de integração isolados.
+A equipe usa um único PostgreSQL, hospedado em uma máquina da equipe (a anfitriã). Para rodar a aplicação como cliente, basta ter o Java 21 e acesso à anfitriã pela rede local ou VPN. O Docker só é necessário na anfitriã e para executar os testes de integração.
 
 ```powershell
 git clone https://github.com/mmsxdev/plataforma-ewaste.git
@@ -31,13 +31,13 @@ Copy-Item .env.team.example .env
 .\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=team'
 ```
 
-O cliente não sobe outro banco. A preparação da anfitriã, inspeção dos volumes, migrations e firewall estão no [guia de banco compartilhado](docs/banco-compartilhado-local.md). Para ensaios de schema, use Testcontainers ou banco descartável isolado; não a instância comum.
+O cliente não sobe outro banco. A preparação da anfitriã, a inspeção dos volumes, as migrations e o firewall estão explicados no [guia de banco compartilhado](docs/banco-compartilhado-local.md). Para testar mudanças de esquema, use Testcontainers ou um banco descartável, nunca a instância comum.
 
-Abra http://localhost:8080 e confira `/actuator/health`. Na execução registrada, foram usadas portas locais 18080/18081 para duas aplicações no mesmo computador. Isso não comprova acesso de outra máquina.
+Abra http://localhost:8080 e confira `/actuator/health`. Nos nossos testes, rodamos duas instâncias no mesmo computador, nas portas 18080 e 18081; o acesso a partir de outra máquina ainda não foi testado.
 
 ## Equipe: PostgreSQL e arquivos compartilhados
 
-Guia vigente: [docs/banco-compartilhado-local.md](docs/banco-compartilhado-local.md). Cada cliente recebe configuração privada baseada em `.env.team.example` e usa `DB_URL`, `DB_APP_USER`, `DB_APP_PASSWORD`. O perfil team desliga Flyway e usa armazenamento binário PostgreSQL; o mesmo banco compartilha referências e bytes dos arquivos. Dados legados/arquivos de disco são preservados e só importados explicitamente. Não publicar segredos, dump ou `.env`.
+O passo a passo está em [docs/banco-compartilhado-local.md](docs/banco-compartilhado-local.md). Cada cliente recebe uma configuração privada baseada em `.env.team.example`, com `DB_URL`, `DB_APP_USER` e `DB_APP_PASSWORD`. O perfil team desliga o Flyway e guarda os arquivos enviados dentro do próprio PostgreSQL, de modo que todos enxergam os mesmos dados e arquivos. Dados antigos e arquivos em disco são mantidos e só entram no banco por importação explícita. Não publique senhas, dumps ou o arquivo `.env`.
 
 ```powershell
 # Cliente, após receber .env privado e o operador preparar o esquema:
@@ -46,35 +46,35 @@ Guia vigente: [docs/banco-compartilhado-local.md](docs/banco-compartilhado-local
 .\infra\Migrate-Team.ps1 -ApprovedRevision '<SHA_COMBINADO_40_HEX>'
 ```
 
-O script confere a revisão, empacota sem DevTools, executa o perfil migrate e encerra; não é o perfil de uso cotidiano. Endereço definitivo, regras de rede e ensaio em duas máquinas permanecem pendentes. O bootstrap em loopback comprova somente a máquina anfitriã; não autoriza declarar conectividade de toda a equipe.
+O script confere a revisão, gera o pacote sem DevTools, executa o perfil migrate e encerra; ele não é usado no dia a dia. O endereço definitivo do servidor e as regras de rede ainda estão pendentes.
 
 ## Documentação do PI e demonstração
 
-- [Equipe, funções, turma e decisões confirmadas](docs/equipe.md)
-- [Requisitos, histórias, critérios e dúvidas do PDF](docs/requisitos.md)
-- [Matriz de rastreabilidade e estados de comprovação](docs/rastreabilidade.md)
+- [Equipe, funções e decisões](docs/equipe.md)
+- [Requisitos, histórias e critérios de aceitação](docs/requisitos.md)
+- [Matriz de rastreabilidade](docs/rastreabilidade.md)
 - [Arquitetura e privacidade](docs/arquitetura.md) e [contratos](docs/contratos.md)
-- [UML e DER — fontes](docs/uml/) e [banco/dicionário de 18 tabelas](docs/banco-dados.md)
-- [Estrutura de Dados II — AVL integrada](docs/estrutura-dados.md)
-- [Teoria da Computação — lógica e criptografia didática](docs/teoria-computacao.md)
+- [Diagramas UML e DER](docs/uml/) e [banco de dados e dicionário das 18 tabelas](docs/banco-dados.md)
+- [Estrutura de Dados II: árvore AVL integrada](docs/estrutura-dados.md)
+- [Teoria da Computação: lógica e criptografia didática](docs/teoria-computacao.md)
 - [Administração e identidade](docs/administracao.md), [premissas de custos](docs/custos-premissas.csv)
-- [Testes e resultados](docs/testes.md) e [implantação/demonstração](docs/implantacao.md)
+- [Testes e resultados](docs/testes.md) e [implantação e demonstração](docs/implantacao.md)
 - [Guia de uso](docs/guia-sistema.md), [guia técnico](docs/guia-tecnico.md) e [perguntas para apresentação](docs/perguntas-respostas.md)
-- [PDFs acadêmicos](docs/pdf/) — fontes Markdown acima; não confundir com PDFs simulados gerados pelo aplicativo.
+- [Relatórios em PDF](docs/pdf/), gerados a partir dos arquivos Markdown acima (não confundir com os documentos simulados que o sistema emite)
 
-Fluxo de demonstração: consultar `/mapa` → selecionar ponto/categoria → cadastrar solicitação identificando materiais → consultar situação/histórico → corrigir descrição/identificação em ABERTA. Rejeição demonstrável: ponto incompatível ou edição após aceite. A árvore AVL recebe dados do banco antes dos filtros/busca; `V601` agrega View, Function, Procedure e Trigger aplicados ao fluxo. Executar os casos e conferir resultados antes de declarar entrega concluída. Divergências de datas/grupos do documento oficial estão preservadas em requisitos.md.
+Na demonstração, consultamos `/mapa`, escolhemos um ponto e uma categoria, cadastramos uma solicitação identificando os materiais, consultamos a situação e o histórico e corrigimos a descrição enquanto a solicitação está ABERTA. Para mostrar uma rejeição, usamos um ponto que não aceita a categoria escolhida ou tentamos editar a solicitação depois do aceite. A árvore AVL é carregada com os dados do banco antes dos filtros e da busca, e a migration `V601` reúne a View, a Function, a Procedure e a Trigger usadas no fluxo.
 
-A futura anfitriã do PostgreSQL será a máquina de Felipe; a instância atual em Miguel permanece preservada até transferência e validação reais. Rafael será operador do banco e Felipe responsável pelos backups/recuperação; o destino de cópia fora da nova anfitriã ainda está pendente. Dados do protótipo são exclusivamente fictícios, sem produção.
+Rafael é o operador do banco e Felipe é o responsável pelos backups e pela recuperação. O banco comum está hoje no computador de Miguel e será transferido para uma VPS administrada por Felipe; até a transferência ser validada, a instância de Miguel é mantida. Todos os dados do protótipo são fictícios e o sistema não está em produção.
 
 ## Entrega Dev 1 (P1)
 
 Cadastro em `/cadastro/geradora` e `/cadastro/coletora`, login em `/login` e painel por perfil em `/painel`. O cadastro valida CNPJ, e-mail, senha, coordenadas e raio da coletora; grava empresa e usuário na mesma transação, protege a senha com BCrypt e publica `EmpresaCadastradaEvent` para o módulo de homologação. CNPJ e e-mail duplicados são recusados, inclusive com restrição de unicidade no banco. E-mails são comparados sem distinção de maiúsculas.
 
-`UsuarioAtual` e `EmpresaConsulta` já usam implementações reais. A navbar e os painéis exibem os atalhos disponíveis do perfil. A coletora envia documentos e solicita análise em `/coletora/homologacao`; o ADMIN aprova ou reprova em `/admin/homologacoes`. A aprovação pode gerar alertas retroativos para solicitações abertas no raio. Suspensão não possui ação na interface. Financeiro e notificações seguem sem interface completa. O cadastro de coletora não substitui sua homologação (Dev 2).
+`UsuarioAtual` e `EmpresaConsulta` já usam implementações reais. A navbar e os painéis mostram os atalhos de cada perfil. A coletora envia documentos e pede análise em `/coletora/homologacao`, e o ADMIN aprova ou reprova em `/admin/homologacoes`. A aprovação pode gerar alertas retroativos para solicitações abertas dentro do raio da coletora. Ainda não há ação de suspensão na interface, e as telas de financeiro e de notificações não foram concluídas. O cadastro da coletora não dispensa a homologação (Dev 2).
 
-O layout reutilizável está em `templates/fragments/layout.html`, com os fragmentos `head(titulo)`, `navbar` e `rodape`. A navbar reserva `#aviso-notificacoes` para o Dev 5. O seletor compartilhado `static/js/shared/seletor-localizacao.js` usa `#mapa-localizacao`, `#latitude` e `#longitude`; o mapa requer internet para Leaflet/OpenStreetMap e oferece preenchimento manual das coordenadas.
+O layout reutilizável está em `templates/fragments/layout.html`, com os fragmentos `head(titulo)`, `navbar` e `rodape`. A navbar reserva `#aviso-notificacoes` para o Dev 5. O seletor compartilhado `static/js/shared/seletor-localizacao.js` usa `#mapa-localizacao`, `#latitude` e `#longitude`. O mapa precisa de internet para carregar o Leaflet e o OpenStreetMap, mas as coordenadas também podem ser preenchidas manualmente.
 
-Roteiro completo de revisão e apresentação: [docs/entrega-dev1.md](docs/entrega-dev1.md). A tela “Minha empresa”, acabamento extra das páginas de erro eram P2 no plano anterior; o E2E desta adequação está registrado em docs/testes.md.
+O roteiro de revisão e apresentação desta parte está em [docs/entrega-dev1.md](docs/entrega-dev1.md). A tela “Minha empresa” e o acabamento extra das páginas de erro ficaram para a P2, e o teste de ponta a ponta desta etapa está em [docs/testes.md](docs/testes.md).
 
 No PowerShell, se o `java` padrão apontar para uma versão antiga, configure o JDK 21 antes do Maven:
 
@@ -85,7 +85,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 .\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=team'
 ```
 
-**DBeaver/pgAdmin:** no modo individual, conecte em `localhost:5432`; no modo compartilhado, use o IP privado da anfitriã em todas as máquinas, inclusive nela. Banco `ewaste`, usuário limitado definido em `DB_APP_USER` e senha definida em `DB_APP_PASSWORD`. Para o desenvolvimento da equipe com **os mesmos dados**, siga [banco compartilhado na rede local](docs/banco-compartilhado-local.md). No perfil team, uploads e PDFs ficam em BYTEA no PostgreSQL, sem exigir pasta SMB.
+Para consultar o banco no DBeaver ou no pgAdmin, conecte em `localhost:5432` no modo individual. No modo compartilhado, use o IP privado da anfitriã em todas as máquinas, inclusive nela mesma. O banco se chama `ewaste`, e o usuário e a senha são os definidos em `DB_APP_USER` e `DB_APP_PASSWORD`. Para que toda a equipe trabalhe com os mesmos dados, siga o guia de [banco compartilhado na rede local](docs/banco-compartilhado-local.md). No perfil team, os uploads e PDFs ficam em colunas BYTEA no PostgreSQL, sem necessidade de pasta compartilhada (SMB).
 
 **Usuários de exemplo** (perfil dev, senha `senha123`): `admin@teste.com`, `geradora@teste.com`, `coletora@teste.com` e `coletora2@teste.com`. Detalhes em [docs/contratos.md](docs/contratos.md).
 
@@ -105,7 +105,7 @@ O build formata o código automaticamente (Spotless). No CI, código fora do for
 
 ## Módulos e donos
 
-A tabela abaixo registra a divisão técnica histórica de módulos. As funções de fechamento, focos acadêmicos e revisões cruzadas atuais estão em [docs/equipe.md](docs/equipe.md); todos estudam o fluxo completo. Alterações em módulos de colegas são coordenadas, usando os pacotes `api`; a atribuição de foco não comprova autoria ou contribuição passada.
+A tabela abaixo mostra como dividimos os módulos do código no início do projeto. As funções de cada integrante no fechamento e as revisões cruzadas estão em [docs/equipe.md](docs/equipe.md). Mudanças no módulo de um colega são combinadas com ele e feitas pelos pacotes `api`.
 
 | Pacote (`br.com.ewaste.*`) | Responsabilidade | Dono | Rotas |
 | --- | --- | --- | --- |
@@ -156,6 +156,4 @@ Depois abra o Pull Request no GitHub. O merge é por **Squash and merge**, depoi
 
 **Branches** são curtas (1 a 2 dias), uma por tarefa, com o nome no formato `feat/<nome>/<tarefa>` ou `fix/<nome>/<tarefa>`.
 
-Documentação complementar: [normalização dos relatórios](docs/normalizacao.md) e [transferência planejada para Felipe](docs/transferencia-felipe.md).
-
-Homologação: [sequência de análise e alerta retroativo](docs/uml/sequencia-homologacao.puml). Rodada de validação de 26/11 em [testes](docs/testes.md); VPS é destino planejado, ainda sem implantação comprovada.
+Documentação complementar: [normalização dos relatórios](docs/normalizacao.md), [transferência planejada do banco](docs/transferencia-felipe.md) e [diagrama de sequência da homologação](docs/uml/sequencia-homologacao.puml).

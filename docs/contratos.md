@@ -40,9 +40,9 @@ O login usa a implementação real `IdentidadeService`, com consulta por e-mail 
 
 ## Consulta de pontos e adequação PI
 
-`mapa.api.PontosColeta` expõe `consultar(cidade,tipo)`, `buscar(id)`, `buscarParaHistorico(id)` e `validar(id,tipos)` com projeções `PontoResumo`. `PontosColetaService` carrega registros JDBC ativos numa `ArvoreAvl` própria antes da busca/percurso e filtros. `solicitacao` usa apenas esse contrato público para validar seleção, não acessa implementação interna de mapa. `ponto_descarte_id` e `solicitacao_item.identificacao` são adições nullable da V600 para manter registros antigos sem preenchimento inventado. Todos os itens de nova solicitação precisam identificação, com ou sem ponto; coleta no endereço sem ponto continua válida. `buscarParaHistorico` inclui pontos que deixaram de receber novos pedidos, preservando a consulta da referência antiga.
+`mapa.api.PontosColeta` oferece `consultar(cidade,tipo)`, `buscar(id)`, `buscarParaHistorico(id)` e `validar(id,tipos)`, que devolvem projeções `PontoResumo`. `PontosColetaService` carrega os registros ativos via JDBC numa `ArvoreAvl` própria antes da busca, do percurso e dos filtros. O módulo `solicitacao` usa só esse contrato público para validar o ponto escolhido e não acessa a implementação interna do mapa. As colunas `ponto_descarte_id` e `solicitacao_item.identificacao` foram adicionadas na V600 aceitando nulo, para que os registros antigos não precisem de valores inventados. Em toda solicitação nova, cada item precisa de identificação, com ou sem ponto, e a coleta no endereço sem ponto continua válida. `buscarParaHistorico` também encontra pontos que deixaram de receber pedidos, para que a referência antiga continue consultável.
 
-`Armazenamento` mantém o contrato: `ArmazenamentoEmDisco` fora de team; `ArmazenamentoCompartilhado` em team grava bytes em PostgreSQL V200. Não há SMB obrigatório. Referências antigas não são apagadas nem importadas automaticamente. Clientes team não rodam Flyway; operador separado aplica migrations. `RastreioService` usa a Procedure `registrar_destinacao_pi` da V601 na transação de destinação; detalhes em [sql-recursos.md](sql-recursos.md).
+O contrato de `Armazenamento` não mudou: fora do perfil team a implementação é `ArmazenamentoEmDisco`, e no perfil team é `ArmazenamentoCompartilhado`, que grava os bytes no PostgreSQL (V200). Não é preciso SMB. Referências antigas não são apagadas nem importadas automaticamente. Os clientes no perfil team não rodam o Flyway; quem aplica as migrations é o operador. `RastreioService` chama a procedure `registrar_destinacao_pi`, da V601, dentro da transação de destinação. Os detalhes estão em [sql-recursos.md](sql-recursos.md).
 
 ## Eventos de domínio (`shared.events`)
 
@@ -64,7 +64,7 @@ Ouvir: `@TransactionalEventListener` (roda depois do commit). Se o listener grav
 
 ## Rotas
 
-A tabela registra contratos de prefixo/acesso, não prova endpoints completos. `/admin/financeiro`, `/admin/pontos-descarte`, `/coletora/assinatura`, `/notificacoes` e `/api/notificacoes/**` não têm fluxo de interface completo nesta entrega. Os links indisponíveis foram retirados da navegação. Eventos citados como consumidos por Dev 5 são contratos futuros, não confirmação de listener implementado.
+A tabela define prefixos e regras de acesso; nem todo prefixo tem telas prontas. `/admin/financeiro`, `/admin/pontos-descarte`, `/coletora/assinatura`, `/notificacoes` e `/api/notificacoes/**` ainda não têm fluxo de interface completo nesta entrega, e os links para eles foram retirados da navegação. Os eventos marcados como ouvidos pelo Dev 5 são contratos para o futuro e ainda não têm listener implementado.
 
 | Prefixo | Acesso | Módulos |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ A tabela registra contratos de prefixo/acesso, não prova endpoints completos. `
 
 ## Cobrança
 
-Contrato futuro, não implementado no fluxo atual: os valores das tarifas seriam configurados em `application.yml` (`app.tarifas.*`). A `TAXA_MATCH` é paga pela coletora e a `TAXA_DOCUMENTO`, pela geradora. Índices únicos no banco impedem cobrança em dobro do mesmo evento.
+Este contrato ainda não foi implementado no fluxo atual. Os valores das tarifas seriam configurados em `application.yml` (`app.tarifas.*`). A `TAXA_MATCH` é paga pela coletora e a `TAXA_DOCUMENTO`, pela geradora. Índices únicos no banco impedem cobrança em dobro do mesmo evento.
 
 ## Usuários de exemplo (perfil dev)
 
@@ -91,4 +91,4 @@ Senha de todos: `senha123`
 
 ### Contrato de homologação implementado
 
-`/coletora/homologacao` oferece consulta, upload em `/documentos`, envio em `/enviar` e download próprio em `/documentos/{id}`. `/admin/homologacoes` lista análises, aprova em `/{id}/aprovar`, reprova em `/{id}/reprovar` e consulta arquivos em `/{id}/documentos/{documentoId}`. Os POSTs usam CSRF e perfil; o serviço exige estado EM_ANALISE para decisão. Reprovação conserva o motivo e permite reenvio pela coletora. Não há endpoint de tela para suspender. `SolicitacaoConsulta.listarAbertas()` é consumido também por `AlertaAoHomologar`; aptidão, raio e existência do alerta são verificados antes de gravar a oportunidade retroativa.
+`/coletora/homologacao` oferece consulta, upload em `/documentos`, envio em `/enviar` e download próprio em `/documentos/{id}`. `/admin/homologacoes` lista análises, aprova em `/{id}/aprovar`, reprova em `/{id}/reprovar` e consulta arquivos em `/{id}/documentos/{documentoId}`. Os POSTs exigem CSRF e o perfil correto, e o serviço só aceita aprovar ou reprovar quando a homologação está EM_ANALISE. A reprovação guarda o motivo e permite que a coletora envie de novo. Não há endpoint de tela para suspender. `AlertaAoHomologar` também usa `SolicitacaoConsulta.listarAbertas()` e, antes de gravar a oportunidade retroativa, verifica a aptidão, o raio e se o alerta já existe.

@@ -1,5 +1,5 @@
 {
-  "method": "chrome.tabs.setZoom + getZoom=2, Chromium isolado, sem CSS zoom",
+  "method": "zoom nativo do navegador em 200% (Chromium via Playwright), sem zoom CSS",
   "results": [
     {
       "name": "cadastro-geradora",

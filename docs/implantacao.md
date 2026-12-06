@@ -1,32 +1,32 @@
 # Configuração, implantação e demonstração
 
-Decisão aprovada: uma instância PostgreSQL 16 compartilhada pela equipe, preservando o monólito Java 21/Spring Boot 3.5.16/Thymeleaf. Cada computador pode executar sua instância do aplicativo; o banco e os arquivos do perfil **team** são comuns. UML: [implantacao.puml](uml/implantacao.puml).
+A equipe decidiu usar uma única instância de PostgreSQL 16, compartilhada por todos, e manter a aplicação como um monólito em Java 21, Spring Boot 3.5.16 e Thymeleaf. Cada computador pode executar a sua própria instância do aplicativo, enquanto o banco e os arquivos do perfil **team** são comuns a todos. O diagrama de implantação está em [implantacao.puml](uml/implantacao.puml).
 
 ## Transição operacional aprovada em 24/11/2026
 
-A máquina de **Felipe Rohnelt será a futura anfitriã** do PostgreSQL, mas a transferência ainda não ocorreu. A origem em Miguel permanece preservada até backup/restauração, conferência de dados/arquivos/privilégios e teste real entre computadores. **Rafael Camargo será operador do banco; Felipe cuidará das cópias e recuperação.** Não operar cópias divergentes como bancos comuns nem trocar URLs antes de validar o destino.
+Em 24/11 definimos que a máquina de Felipe Rohnelt seria a futura anfitriã do PostgreSQL, mas a transferência ainda não aconteceu. O banco de origem, na máquina de Miguel, continua em uso até que o backup e a restauração sejam feitos, os dados, arquivos e privilégios sejam conferidos e o acesso entre computadores seja testado. Rafael Camargo será o operador do banco, e Felipe cuidará das cópias e da recuperação. Até lá, não devemos usar cópias diferentes como se fossem o banco comum nem trocar as URLs antes de validar o destino.
 
-A sequência e as responsabilidades estão em [operação](operacao-banco.md) e [equipe](equipe.md). Não foram configurados IP/firewall/VPN nem comprovada rede por essa decisão. Como Felipe hospedará o banco, backup somente em seu computador não será externo: **o destino protegido fora dele continua pendente**.
+A sequência de passos e as responsabilidades estão descritas em [operação](operacao-banco.md) e [equipe](equipe.md). Essa decisão não incluiu a configuração de IP, firewall ou VPN. Como Felipe vai hospedar o banco, um backup guardado apenas no computador dele não conta como cópia externa, e ainda precisamos definir um destino protegido fora dessa máquina.
 
 ## Perfis e responsabilidades
 
-- **dev:** desenvolvimento isolado, Flyway e seeds de demonstração, arquivos em disco por padrão. Não apontar casualmente para o banco da equipe.
-- **team:** credenciais/URL explícitas, Flyway desligado, Hibernate valida esquema. Aplicativo não migra e usa papel SQL com privilégios mínimos. Faltas de configuração devem impedir inicialização, sem fallback para localhost/senha padrão.
-- **Operador autorizado:** prepara banco, executa migrações com credencial separada, cria permissões, faz backup/restauração e comunica versão de esquema. Segredos nunca entram no Git ou nos relatórios.
+- **dev:** usado no desenvolvimento isolado. Roda o Flyway e os seeds de demonstração e, por padrão, guarda os arquivos em disco. Esse perfil não deve ser apontado para o banco da equipe.
+- **team:** exige credenciais e URL explícitas, deixa o Flyway desligado e usa o Hibernate apenas para validar o esquema. O aplicativo não faz migrações e se conecta com um papel SQL de privilégios mínimos. Se faltar alguma configuração, a inicialização falha, sem voltar para localhost ou para uma senha padrão.
+- **Operador autorizado:** prepara o banco, executa as migrações com uma credencial separada, cria as permissões, faz backup e restauração e avisa a equipe sobre a versão do esquema. Senhas e outros segredos nunca vão para o Git nem para os relatórios.
 
-Detalhes operacionais e scripts vigentes: [banco-compartilhado-local.md](banco-compartilhado-local.md). Este documento não escolhe IP definitivo nem abre rede/firewall automaticamente. Endereços de exemplo são placeholders; conexão de colegas e uso em duas máquinas estão **PENDENTES**.
+Os detalhes de operação e os scripts em uso estão em [banco-compartilhado-local.md](banco-compartilhado-local.md). Este documento não define um IP definitivo nem abre portas no firewall. Os endereços que aparecem como exemplo são apenas modelos, e a conexão dos colegas e o uso em duas máquinas ainda estão **PENDENTES**.
 
-Estado histórico de rede do preparo local: publicação na interface de rede falhou no bind do Docker; usado loopback temporário. Rede identificada como pública, sem alteração administrativa de firewall. Isso permite validação local, não comprova acesso dos colegas. O IP detectado mudou de 10.21.145.125 para 192.168.2.7 durante o trabalho; nenhum deles é endereço definitivo escolhido para a equipe. PostgreSQL em localhost:5432 está saudável; firewall não foi aplicado, não houve privilégio administrativo e naquele ensaio não havia segunda máquina disponível. A escolha posterior de Felipe como futura anfitriã não transforma esse resultado em teste de rede.
+No preparo local, a publicação do PostgreSQL na interface de rede falhou no bind do Docker, e por isso usamos o loopback temporariamente. A rede estava classificada como pública e não alteramos o firewall. Nesse ensaio, o PostgreSQL ficou saudável em localhost:5432, o que permitiu validar o funcionamento local, mas não o acesso dos colegas. O IP detectado mudou de 10.21.145.125 para 192.168.2.7 durante o trabalho, e nenhum dos dois foi escolhido como endereço definitivo da equipe.
 
 ## Arquivos compartilhados
 
-Em team, `ArmazenamentoCompartilhado` persiste bytes e metadados em `arquivo_compartilhado` (V200), usando o mesmo PostgreSQL. Isso evita caminhos locais distintos e dependência de SMB para o protótipo; um `pg_dump` consistente inclui os bytes. O modo fora de team preserva `ArmazenamentoEmDisco` e a pasta uploads existente. Arquivos legados só são importados explicitamente pelo operador, sem apagar a origem, após backup e conferência de referências.
+No perfil team, a classe `ArmazenamentoCompartilhado` grava os bytes e os metadados dos arquivos na tabela `arquivo_compartilhado` (migração V200), no mesmo PostgreSQL. Assim evitamos caminhos locais diferentes em cada máquina e a dependência de uma pasta SMB no protótipo, e um `pg_dump` consistente já inclui os arquivos. Fora do perfil team, continua sendo usado o `ArmazenamentoEmDisco`, com a pasta uploads existente. Arquivos antigos só são importados pelo operador, de forma explícita, depois do backup e da conferência das referências, e a origem não é apagada.
 
-Tradeoff: os PDFs/fotos aumentam volume, WAL, tempo de backup e restauração; limite por arquivo deve ser mantido e recuperação medida. Esta decisão simplifica a demonstração acadêmica pequena; não é recomendação de storage para grande escala.
+Essa escolha tem um custo: PDFs e fotos aumentam o tamanho do banco, o WAL e o tempo de backup e restauração. Por isso mantemos um limite por arquivo e medimos o tempo de recuperação. A decisão simplifica a demonstração de um projeto acadêmico pequeno, mas não seria a nossa recomendação de armazenamento para um sistema em grande escala.
 
 ## Configuração proposta e comandos
 
-Conferir os nomes finais das variáveis em `application-team.yml` e no guia operacional antes de usar. Não copiar senhas de exemplo. Na raiz do repositório, com JDK 21 selecionado:
+Antes de usar os comandos abaixo, confira os nomes das variáveis em `application-team.yml` e no guia operacional, e não copie as senhas de exemplo. Na raiz do repositório, com o JDK 21 selecionado:
 
 ```powershell
 java -version
@@ -39,34 +39,38 @@ docker compose up -d
 .\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=team'
 ```
 
-O `verify`, o perfil team com duas instâncias locais e o fluxo de demonstração foram exercitados; resultados e limites em [testes](testes.md). Configuração da equipe remota e comandos com endereço definitivo permanecem propostos. Não usar `docker compose down -v` nos dados que precisam ser preservados. `.env` e backups não devem ser versionados. Configuração local e instância compartilhada são alternativas, não passos para criar um segundo banco obrigatório.
+Já executamos o `verify`, o perfil team com duas instâncias locais e o fluxo de demonstração; os resultados estão em [testes](testes.md). A configuração da equipe em rede e os comandos com endereço definitivo ainda são uma proposta. O comando `docker compose down -v` não deve ser usado quando os dados precisam ser mantidos, e os arquivos `.env` e os backups não devem ser versionados. A configuração local e a instância compartilhada são alternativas: não é preciso criar um segundo banco para usar o sistema.
 
 ## Demonstração funcional
 
-1. Conferir `/actuator/health`, versão do esquema e perfil sem expor credenciais.
-2. Usar contas e empresas fictícias; consultar `/mapa` (lista textual de pontos), filtrar cidade/categoria.
-3. Iniciar solicitação pelo ponto, identificar material/categoria/quantidade; consultar detalhe e histórico.
-4. Editar informação enquanto ABERTA; tentar categoria incompatível ou edição após aceite para demonstrar rejeição.
-5. No percurso estendido existente, coletora apta aceita/agenda, registra execução e conclui; geradora consulta documentos simulados.
-6. Demonstrar teste da AVL e SQL acadêmico em instância isolada. Conferir acesso indevido negado.
-7. Em team, validar banco/documento em uma segunda máquina autorizada; até esse ensaio o requisito operacional permanece não verificado.
+1. Conferir `/actuator/health`, a versão do esquema e o perfil ativo, sem expor credenciais.
+2. Usar contas e empresas fictícias, abrir `/mapa`, que mostra a lista textual de pontos, e filtrar por cidade e categoria.
+3. Iniciar uma solicitação a partir de um ponto, informar material, categoria e quantidade e depois consultar o detalhe e o histórico.
+4. Editar a solicitação enquanto ela está ABERTA e, para mostrar a rejeição, tentar uma categoria incompatível ou uma edição depois do aceite.
+5. No percurso estendido, uma coletora apta aceita e agenda a coleta, registra a execução e conclui; em seguida, a geradora consulta os documentos simulados.
+6. Mostrar o teste da AVL e o SQL acadêmico em uma instância isolada e conferir que acessos indevidos são negados.
+7. No perfil team, validar o banco e a recuperação de um documento em uma segunda máquina autorizada. Enquanto esse ensaio não for feito, esse requisito operacional continua sem verificação.
 
 ## Backup e recuperação
 
-Proposta inicial para o protótipo: backup lógico diário e antes de migração/importação; cópia fora do host; retenção 7 diários/4 semanais, sujeita a recursos e validação da equipe. **Metas propostas** RPO 24h e RTO 2h; não são garantias nem medições. O dump inclui dados e arquivos binários do team; guardar também procedimento de roles/configuração privada em destino protegido. Disco legado requer cópia separada enquanto existir.
+Para o protótipo, propomos um backup lógico diário e outro antes de cada migração ou importação, com cópia fora do host e retenção de 7 cópias diárias e 4 semanais, de acordo com os recursos disponíveis e a validação da equipe. As **metas propostas** são RPO de 24 h e RTO de 2 h; são objetivos, e não valores medidos. O dump inclui os dados e os arquivos binários do perfil team. Também é preciso guardar, em local protegido, o procedimento de criação dos papéis e a configuração privada. Enquanto existirem arquivos antigos em disco, eles precisam de uma cópia separada.
 
-Restaurar em banco novo isolado, conferir contagens/FKs/bytes/hash e recuperar um documento pelo aplicativo antes de aceitar a cópia. Medir início/fim e perda simulada de dados, registrar em testes.md. Não restaurar por cima do banco compartilhado durante ensaio. Falha do host comum afeta todos; disponibilidade alta não faz parte desta entrega.
+Para aceitar uma cópia, ela deve ser restaurada em um banco novo e isolado, onde conferimos contagens, chaves estrangeiras, bytes e hashes e recuperamos um documento pelo aplicativo. Medimos o início e o fim da restauração e a perda simulada de dados e registramos tudo em testes.md. Durante o ensaio, a restauração nunca é feita por cima do banco compartilhado. Uma falha no host comum afeta toda a equipe, e alta disponibilidade não faz parte desta entrega.
 
 ## Resultado verificado em 24/11/2026
 
-Na rodada histórica anterior ao fechamento, o build completo passou: 229 testes unitários e 91 IT, zero falhas/erros/pulos. No Chrome headless, duas JVMs nas portas 18080 e 18081 conectadas ao mesmo PostgreSQL percorreram 12 verificações aprovadas: cadastro fictício, consulta de pontos/AVL, POST de categoria incompatível rejeitado, solicitação 6, consulta em B, edição ABERTA, aceite/agendamento, edição posterior HTTP409, upload PNG compartilhado, destinação pela Procedure, conclusão com dois PDFs e download do CDF em B. Móvel a 390px e foco por Tab foram exercitados, sem auditoria completa de acessibilidade. [Evidência E2E](evidencias/e2e-duas-instancias.json).
+Na rodada anterior ao fechamento, o build completo passou com 229 testes unitários e 91 IT, sem falhas, erros ou testes ignorados. No Chrome headless, duas JVMs nas portas 18080 e 18081, ligadas ao mesmo PostgreSQL, passaram nas 12 verificações: cadastro fictício, consulta de pontos pela AVL, rejeição do POST com categoria incompatível, criação da solicitação 6, consulta na instância B, edição com a solicitação ABERTA, aceite e agendamento, rejeição da edição posterior com HTTP 409, upload de PNG compartilhado, destinação pela Procedure, conclusão com dois PDFs e download do CDF na instância B. Também exercitamos a tela móvel em 390 px e o foco por Tab, sem fazer ainda uma auditoria completa de acessibilidade. A evidência está em [e2e-duas-instancias.json](evidencias/e2e-duas-instancias.json).
 
-Backup e restauração por scripts foram executados em banco novo isolado preservado: 19 tabelas incluindo o histórico Flyway e 3 arquivos somando 19422 bytes; tempo observado 6,233 s. [Resumo de restauração](evidencias/restauracao-resumo.json). Não foi feita cópia fora do anfitrião. O tempo do ensaio local não comprova RTO futuro, retenção nem disponibilidade remota. Duas JVMs no mesmo Windows não substituem teste com dois computadores.
+O backup e a restauração por scripts foram feitos em um banco novo e isolado, que mantivemos para conferência. Foram restauradas 19 tabelas, incluindo o histórico do Flyway, e 3 arquivos com 19422 bytes no total, em 6,233 s. O resumo está em [restauracao-resumo.json](evidencias/restauracao-resumo.json).
 
-No fechamento de 24/11/2026, `verify spotless:check` passou com 236 unitários + 95 IT e o E2E Chromium passou em 12/12. Evidências atuais: [resumo Java](evidencias/fechamento-20261124/testes-resumo.json) e [ensaio entre instâncias locais](evidencias/fechamento-20261124/resultado.json). Rede entre dois computadores continua pendente.
+No fechamento de 24/11/2026, o `verify spotless:check` passou com 236 unitários e 95 IT, e o E2E no Chromium passou em 12 de 12 verificações. As evidências são o [resumo Java](evidencias/fechamento-20261124/testes-resumo.json) e o [ensaio entre instâncias locais](evidencias/fechamento-20261124/resultado.json).
 
-Roteiro de transferência autorizado, ainda não executado: [transferencia-felipe.md](transferencia-felipe.md). A restauração de ensaio não restaura privilégios; o operador precisa conferi-los antes de promover o banco.
+O roteiro de transferência para a máquina de Felipe está em [transferencia-felipe.md](transferencia-felipe.md) e ainda não foi executado. Como a restauração de ensaio não recria os privilégios, o operador precisa conferi-los antes de colocar o banco em uso.
 
 ## Destino revisto para VPS — decisão posterior
 
-Em 25/11 a equipe substituiu o plano de anfitriã no PC do Felipe por uma VPS administrada por ele. A restauração local e a aplicação UP no computador de Felipe foram concluídas por ele; a evidência formal ainda deve ser anexada. A VPS ainda aguarda configuração/acesso e comprovação de dados/arquivos/rede/backup. O acesso dos integrantes será limitado ao projeto; administração geral da VPS permanece com Felipe. Não apresentar a VPS como implantada. O teste local de 26/11 usa somente a instância isolada na porta 15432.
+Em 25/11, a equipe trocou o plano de hospedar o banco no PC de Felipe por uma VPS administrada por ele. Felipe já concluiu, no próprio computador, a restauração local e a aplicação UP, mas a evidência dessa etapa ainda não foi anexada. A VPS ainda precisa ser configurada e liberada para a equipe, e depois disso precisamos testar dados, arquivos, rede e backup nela. Os integrantes terão acesso apenas ao que for do projeto, e a administração geral da VPS fica com Felipe. Por enquanto, a VPS não está implantada, e o teste local de 26/11 usou apenas a instância isolada na porta 15432.
+
+## Limitações
+
+O banco ainda não foi acessado a partir de dois computadores diferentes: as duas instâncias do aplicativo rodaram no mesmo Windows, e no ensaio de rede não havia uma segunda máquina disponível nem privilégio de administrador para configurar o firewall. Também não fizemos cópia de backup fora do anfitrião, e o tempo de 6,233 s vale apenas para o ensaio local, sem servir como medida de RTO, retenção ou disponibilidade remota. A VPS ainda não foi configurada nem verificada.

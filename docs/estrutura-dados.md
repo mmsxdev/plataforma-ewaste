@@ -2,25 +2,33 @@
 
 ## 1 Introdução
 
-O PI exige uma árvore que receba dados oriundos do banco antes da manipulação pelo sistema (Faculdade SENAI FATESG, 2026, p. 3). O fluxo escolhido é a consulta pública dos pontos de coleta. Uma lista estática de exemplo e os índices internos do PostgreSQL não satisfazem essa integração.
+O Projeto Integrador pede que uma árvore receba os dados vindos do banco antes de o sistema manipulá-los (Faculdade SENAI FATESG, 2026, p. 3). Para atender a essa exigência, escolhemos o fluxo de consulta pública dos pontos de coleta. Nem uma lista estática de exemplo nem os índices internos do PostgreSQL atenderiam à integração pedida.
 
 ## 2 Desenvolvimento
 
-Arquivos: `src/main/java/br/com/ewaste/mapa/dominio/ArvoreAvl.java`, `mapa/repositorio/PontoColetaRepository.java`, `mapa/servico/PontosColetaService.java`, `mapa/api/PontosColeta.java` e `PontoResumo.java` (os últimos caminhos relativos ao pacote br/com/ewaste) (E-Waste, 2026).
+A implementação está nos arquivos `src/main/java/br/com/ewaste/mapa/dominio/ArvoreAvl.java`, `mapa/repositorio/PontoColetaRepository.java`, `mapa/servico/PontosColetaService.java`, `mapa/api/PontosColeta.java` e `PontoResumo.java`. Os demais caminhos são relativos ao pacote br/com/ewaste (E-Waste, 2026).
 
-O repositório JDBC obtém registros de `ponto_descarte`; o serviço insere os registros numa **AVL própria, genérica, com chave Long id**. A busca por ID usa a árvore. A listagem percorre em ordem e aplica os filtros de cidade/categoria para produzir a consulta pública em `/mapa`. O encadeamento é PostgreSQL → registros → inserir na AVL → buscar/percurso → filtros → resposta Thymeleaf. Não se trata de substituir o SGBD ou manter um segundo banco.
+O repositório JDBC lê os registros da tabela `ponto_descarte`, e o serviço insere esses registros em uma **árvore AVL implementada por nós**, genérica e com chave Long id. A busca por ID é feita na árvore. A listagem percorre a árvore em ordem e aplica os filtros de cidade e de categoria para montar a consulta pública em `/mapa`. O caminho completo dos dados é: PostgreSQL, registros lidos, inserção na AVL, busca ou percurso, filtros e, por fim, a resposta renderizada com Thymeleaf. A árvore não substitui o SGBD nem funciona como um segundo banco de dados.
 
-Proposta por Adel'son-Vel'skii e Landis (1962), a AVL é uma árvore binária de busca que mantém, em cada nó, alturas e diferença entre alturas dos filhos limitada a -1, 0 ou 1 após balanceamento. Rotação simples ou dupla restabelece esse limite quando necessário (Lima, [2026], p. 3). Inserção e busca têm custo O(log n) com balanceamento (Lima, [2026], p. 5); percurso ordenado custa O(n); construir a partir de n linhas por inserções custa O(n log n), com O(n) de memória. Filtro de texto/categoria no percurso continua O(n), não O(log n): a chave é ID, não cidade. Não alegamos ganho de desempenho contra uma consulta SQL indexada.
+A AVL foi proposta por Adel'son-Vel'skii e Landis (1962). Ela é uma árvore binária de busca que guarda a altura em cada nó e mantém a diferença entre as alturas dos filhos em -1, 0 ou 1 depois do balanceamento. Quando essa diferença sai do limite, uma rotação simples ou dupla corrige a árvore (Lima, [2026], p. 3). Com o balanceamento, inserção e busca custam O(log n) (Lima, [2026], p. 5). O percurso em ordem custa O(n), e montar a árvore a partir de n linhas, inserindo uma por vez, custa O(n log n) com O(n) de memória. Como a chave é o ID e não a cidade, o filtro por cidade ou categoria durante o percurso continua sendo O(n). Por isso, o objetivo da AVL aqui não é ganhar desempenho em relação a uma consulta SQL com índice, e sim organizar os dados na aplicação e permitir a busca ordenada por ID.
 
-Operações demonstráveis: `inserir`, `buscar`, `emOrdem`, `altura`. A chave ID mantém registros com nomes repetidos distintos. Os nós em memória não persistem alterações no banco; o banco é a fonte da verdade. A construção por consulta evita cache indefinidamente desatualizado, com custo de leitura e memória adequado ao pequeno protótipo. Para escala maior, paginação/índices e estratégia de cache exigiriam decisão específica.
+As operações que podem ser demonstradas são `inserir`, `buscar`, `emOrdem` e `altura`. Como a chave é o ID, pontos com o mesmo nome continuam sendo registros distintos na árvore. Alterações feitas nos nós em memória não são gravadas no banco, que continua sendo a fonte oficial dos dados. Montamos a árvore a cada consulta para evitar um cache que ficasse desatualizado por tempo indeterminado. O custo de leitura e de memória dessa escolha é aceitável para um protótipo pequeno, mas, com um volume maior de dados, seria preciso pensar em paginação, índices e uma estratégia de cache.
 
-Roteiro: inserir pontos fictícios no banco de demonstração por meio autorizado; consultar `/mapa`; conferir a correspondência banco/resultado; aplicar cidade/categoria; localizar um ID e iniciar solicitação; demonstrar teste de balanceamento com inserções em ordens diferentes. Evidências de teste e nome final dos casos estão em [testes](testes.md). **A existência deste relatório não comprova execução.**
+Para a demonstração, seguimos este roteiro:
 
-Escopo acadêmico: os professores aceitaram o fluxo integrado de consulta, conforme equipe.md. Esta implementação foi escolhida para consulta, sem remoção de nós pela interface. Critérios docentes adicionais não transcritos não são inventados neste relatório.
+1. Inserir pontos fictícios no banco de demonstração.
+2. Abrir a consulta em `/mapa` e conferir se o resultado corresponde ao que está no banco.
+3. Aplicar os filtros de cidade e de categoria.
+4. Localizar um ponto pelo ID e iniciar uma solicitação a partir dele.
+5. Mostrar o teste de balanceamento, que insere os mesmos valores em ordens diferentes.
+
+Os resultados dos testes e os nomes finais dos casos de teste estão no documento de testes do projeto (testes.md).
+
+Os professores aceitaram o uso da árvore no fluxo integrado de consulta, como registrado no documento da equipe (equipe.md). Como a árvore é usada apenas para consulta, a interface não oferece remoção de nós.
 
 ## 3 Conclusão
 
-A AVL torna explícita a passagem dos dados persistidos por uma árvore antes da consulta. A utilidade demonstrada é organização e busca ordenada no aplicativo, com custo e limites descritos. O critério final exige inspecionar a implementação e executar seus testes e o fluxo real; resultados pendentes não devem ser apresentados como aprovados.
+A árvore AVL deixa explícito que os dados guardados no banco passam por uma estrutura em árvore antes de chegarem à consulta. No aplicativo, ela serve para organizar os pontos de coleta e permitir a busca ordenada por ID, com os custos e limites descritos no desenvolvimento. A avaliação final depende de examinar a implementação, executar os testes e acompanhar o fluxo real no sistema.
 
 ## Referências
 

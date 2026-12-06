@@ -20,7 +20,7 @@ Escopo: P1 da seção “Escopo para 2 semanas” do plano de projeto (página 1
 2. Execute `mvnw.cmd verify`. Os testes de integração usam um PostgreSQL separado via Testcontainers.
 3. Inicie `mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev` (no PowerShell, coloque o argumento `-D...` entre aspas).
 4. Acesse `http://localhost:8080` sem sessão. Confira início, login e os dois cadastros em tela de computador e celular.
-5. Cadastre uma geradora: CNPJ `04.252.011/0001-10`, razão social, telefone, endereço, cidade, UF, coordenadas, responsável, e-mail próprio e senha com pelo menos 8 caracteres. O CNPJ é apenas uma massa de teste; não representa vínculo com a empresa real.
+5. Cadastre uma geradora: CNPJ `04.252.011/0001-10`, razão social, telefone, endereço, cidade, UF, coordenadas, responsável, e-mail próprio e senha com pelo menos 8 caracteres. Esse CNPJ é só um dado de teste, sem relação com a empresa real.
 6. Faça login com a nova conta. Confira `/painel`, atalhos de geradora e logout. Em `/coletora/homologacao` e `/admin/homologacoes`, o acesso deve ser 403.
 7. Tente repetir CNPJ/e-mail; confira as mensagens. Tente CNPJ inválido, senha curta, coordenadas fora do intervalo e cadastro de coletora sem raio: nenhum deve gravar.
 8. Cadastre a coletora com outro CNPJ válido, selecione a base no mapa (ou digite coordenadas), informe o raio e faça login. Confira os atalhos de homologação, oportunidades e coletas; em `/geradora/solicitacoes`, o acesso deve ser 403.
@@ -31,8 +31,8 @@ Escopo: P1 da seção “Escopo para 2 semanas” do plano de projeto (página 1
 
 Use `head(titulo)`, `navbar` e `rodape` de `fragments/layout.html` nos templates. O elemento `#aviso-notificacoes` fica reservado para o Dev 5. O script de localização precisa de `#mapa-localizacao`, `#latitude`, `#longitude` e pode usar `#localizacao-status`.
 
-Os links dos painéis apontam para as rotas contratadas. A infraestrutura de armazenamento e a criação da homologação pendente do Dev 2 já estão integradas; as telas e demais fluxos dependem das entregas dos respectivos módulos. O teste CadastroIT valida o cadastro de coletora e a homologação pendente após commit.
+Os links dos painéis apontam para as rotas definidas nos contratos. A infraestrutura de armazenamento e a criação da homologação pendente do Dev 2 já estão integradas. As outras telas e fluxos dependem das entregas de cada módulo. O teste CadastroIT valida o cadastro de coletora e a homologação pendente após commit.
 
-Revisão por outra pessoa, CI remoto, integração na main e tags de versão são etapas de entrega da equipe. Integração diária e ensaio em grupo precisam acontecer nos respectivos marcos. O trabalho local não comprova essas etapas.
+Revisão por outra pessoa, CI remoto, integração na main e tags de versão são etapas da equipe e ficam fora desta entrega local. A integração diária e o ensaio em grupo acontecem nos marcos combinados.
 
-P2: “Minha empresa”, páginas de erro com acabamento adicional e Playwright, após v0.2 e com o fluxo integrado aprovado.
+Para a P2 ficaram a tela “Minha empresa”, páginas de erro mais caprichadas e testes com Playwright, depois da v0.2 e com o fluxo integrado aprovado.

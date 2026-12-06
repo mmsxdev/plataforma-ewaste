@@ -1,7 +1,7 @@
 @startuml
 !pragma layout smetana
-title E-Waste - Grupo 01 / focos definidos em 24/11/2026
-top to bottom direction
+title E-Waste: organograma do Grupo 01
+left to right direction
 rectangle "Coordenação e Design de Software\nMiguel Melo\nArquitetura, identidade e segurança" as Coord
 rectangle "Produto, solicitações e EDII\nDavi Fraga\nRequisitos, roteamento e AVL" as Produto
 rectangle "Rastreabilidade e Teoria da Computação\nGuilherme Gonçalves\nColeta, documentos e demonstrações" as Rastreio
@@ -11,10 +11,8 @@ Coord --> Produto
 Coord --> Rastreio
 Coord --> QA
 Coord --> Admin
-note bottom of Coord
+note left of Coord
 Engenharia de Software, 4º período, turma 1.
-Todos estudam o fluxo completo e fazem revisão cruzada.
-Funções planejadas não comprovam contribuições passadas.
-Não presumir vínculo trabalhista.
+Todos estudam o fluxo completo e revisam o trabalho em pares.
 end note
 @enduml

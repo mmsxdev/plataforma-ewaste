@@ -1,29 +1,31 @@
 # Aplicação do feedback de Design — 02/12/2026
 
-Autorização: solicitação de Miguel para aplicar o feedback do professor enviado em imagem. O nome do arquivo exibido é `Davi-consideracoes.pdf`; o material recebido nesta conversa é a imagem, não o PDF original completo. Esta revisão não declara aprovação posterior do professor.
+Plano para aplicar o feedback do professor de Design, recebido em 02/12. O feedback chegou para a equipe como imagem do arquivo `Davi-consideracoes.pdf`, e o Miguel pediu que ajustássemos o diagrama de casos de uso e a tela de solicitação.
 
-## Escopo e decisão
+## O que decidimos fazer
 
-1. Separar os casos de uso compostos: uma ação por elipse, incluindo identificar material, classificar material e solicitar descarte, todos associados à geradora. Rever cadastro/autenticação, aceite/agendamento, rastreio e homologação. Não usar `include` como seta de ordem temporal.
-2. Esclarecer o fluxo real: uma solicitação reúne equipamentos ou grupos de equipamentos iguais para a mesma coleta. Cada `SolicitacaoItem` representa uma dessas linhas; não representa uma peça pertencente a outro resíduo. Identificar e classificar acontecem nesse formulário, sem inventar um cadastro independente que não existe no protótipo.
-3. Substituir três linhas fixas por uma inicial e ações de adicionar/remover, com limite técnico de 20 linhas e validação no servidor. Funcionar também sem JavaScript por ações intermediárias que não persistem solicitações.
-4. Explicar identificação, categoria, quantidade e peso do grupo. Smartphone, tablet, impressora, scanner e monitor podem ocupar cinco linhas. As categorias existentes são preservadas; não há migration ou troca de banco. Peso da linha considera todas as suas unidades; peso total declarado da coleta permanece separado, sem criar silenciosamente uma regra de soma.
+1. Separar os casos de uso compostos, deixando uma ação por elipse. Identificar material, classificar material e solicitar descarte passam a ser três casos ligados à geradora. Também revisamos cadastro e autenticação, aceite e agendamento, rastreio e homologação. O `include` não deve ser usado para indicar ordem no tempo.
+2. Deixar claro na tela que uma solicitação reúne equipamentos, ou grupos de equipamentos iguais, para a mesma coleta. Cada `SolicitacaoItem` é uma dessas linhas, e não uma peça de outro resíduo. Identificar e classificar acontecem no próprio formulário; não vamos criar um cadastro separado que o protótipo não tem.
+3. Trocar as três linhas fixas por uma linha inicial com botões de adicionar e remover, com limite de 20 linhas validado no servidor. O formulário também precisa funcionar sem JavaScript, e nesse caso adicionar ou remover linhas não grava a solicitação.
+4. Explicar na tela os campos de identificação, categoria, quantidade e peso do grupo. Por exemplo, smartphone, tablet, impressora, scanner e monitor ocupam cinco linhas. As categorias continuam as mesmas, sem migration nem mudança no banco. O peso da linha vale para todas as unidades dela, e o peso total da coleta continua sendo um campo separado, sem soma automática.
 
-## Divisão e arquivos
+Depois dessas mudanças, também encadeamos no diagrama os casos de uso que dependem uns dos outros, usando `<<precede>>` e `<<extend>>`.
 
-- `design_feedback_form`: formulário/controller web, template, JS/CSS e testes correspondentes. TDD antes da implementação; preservar CSRF, propriedade e dados após rejeição.
-- `design_feedback_uml`: `docs/uml/casos-uso.puml`/PNG e referências aos rótulos nos roteiros. Renderizar e conferir visualmente.
-- Arquiteto líder: revisão dos diffs, guias/requisitos/arquitetura/testes e evidências; fluxo real no navegador; regeneração somente do PDF de Design e atualização do manifesto; publicação revisável.
+## Divisão do trabalho
 
-## Critérios de aceite
+- Formulário: controller, template, JS, CSS e testes, com os testes escritos antes da implementação. O formulário deve manter o CSRF, a verificação de dono e os dados já preenchidos quando o envio é rejeitado.
+- UML: `docs/uml/casos-uso.puml`, o PNG gerado e os nomes dos casos citados nos roteiros. A imagem precisa ser conferida depois de renderizada.
+- Revisão final: diffs, guias, requisitos, arquitetura, testes e evidências, além do teste do fluxo no navegador. Só o PDF de Design será gerado de novo, junto com a atualização do manifesto.
 
-- Nenhuma elipse agrega atividades distintas por barra, enumeração ou “e”. Identificar, classificar e solicitar são três casos distintos ligados ao mesmo ator.
-- Uma geradora consegue cadastrar os cinco grupos do exemplo na mesma solicitação e consultá-los no detalhe, com identificações, categorias, quantidades e pesos corretos.
-- Adicionar/remover preserva campos e mantém índices/IDs/labels/ARIA coerentes; linha incompleta e excesso de linhas não chegam à persistência.
-- O fluxo sem JS adiciona/remove linhas sem criar dados; envio final continua protegido e validado.
-- Navegador verifica sucesso, rejeição com preservação dos dados, teclado, tela pequena e zoom. Testes específicos, regressão Java e formatação aprovados, com contagens reais.
-- PNG e páginas afetadas do PDF legíveis, sumário/destinos e hashes conferidos. Preservar os outros quatro PDFs e as evidências históricas.
+## Quando consideramos pronto
 
-## Sequência de entrega
+- Nenhuma elipse junta ações diferentes com barra, lista ou "e". Identificar, classificar e solicitar são três casos ligados ao mesmo ator.
+- Uma geradora consegue cadastrar os cinco grupos do exemplo na mesma solicitação e vê todos no detalhe com identificação, categoria, quantidade e peso corretos.
+- Adicionar e remover linhas mantém o que já foi digitado e deixa índices, IDs, labels e atributos ARIA coerentes. Linha incompleta e excesso de linhas não chegam ao banco.
+- Sem JavaScript, adicionar e remover linhas funciona sem gravar dados, e o envio final continua protegido e validado.
+- No navegador, testamos envio com sucesso, rejeição mantendo os dados, uso só pelo teclado, tela pequena e zoom. Os testes específicos, a regressão Java e a formatação precisam passar, e anotamos as contagens reais.
+- O PNG e as páginas alteradas do PDF ficam legíveis, com sumário, links internos e hashes conferidos. Os outros quatro PDFs e as evidências antigas não mudam.
 
-Testes específicos vermelhos → implementação web e UML em paralelo → integração/revisão → testes e navegador → guias e evidências reais → PDF de Design → commit/push e PR. A branch parte do #35 enquanto ele aguarda integração; a dependência deve ficar explícita, sem forçar merge ou enviar diretamente à main.
+## Ordem de execução
+
+Primeiro escrevemos os testes que devem falhar. Depois fazemos o formulário e a UML em paralelo, juntamos e revisamos, rodamos os testes e o teste no navegador, atualizamos guias e evidências, geramos o PDF de Design e, por fim, fazemos commit, push e PR. A branch parte do #35, que ainda espera integração. Essa dependência fica indicada no PR, sem merge forçado e sem push direto na `main`.

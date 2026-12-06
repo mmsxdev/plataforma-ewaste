@@ -40,7 +40,7 @@ Geradora --> Documentos
 legend bottom
 Identificação e classificação são preenchidas no formulário de descarte.
 Consulta de pontos: filtros por cidade e categoria; ponto ativo e compatível.
-Coleta no endereço sem ponto preservada.
+A coleta também pode ocorrer no endereço da geradora, sem ponto.
 Correção em ABERTA: somente descrição e identificação, pela geradora dona.
 Linha contínua: o ator inicia o caso. Seta <<precede>>: o caso de destino
  só ocorre depois do caso de origem e continua com o mesmo ator.

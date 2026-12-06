@@ -1,10 +1,10 @@
 # Dev 3 — Solicitação e roteamento (Davi)
 
-Módulos `solicitacao` e `roteamento`, rotas `/geradora/solicitacoes` e `/coletora/oportunidades`, tabelas `solicitacao`, `solicitacao_item` e `alerta_solicitacao`, migrações na faixa V300–V399. Contratos publicados em [contratos.md](contratos.md): `SolicitacaoConsulta`, `TransicaoSolicitacao` e os eventos de criação, alerta, aceite e agendamento.
+Esta entrega cobre os módulos `solicitacao` e `roteamento`, as rotas `/geradora/solicitacoes` e `/coletora/oportunidades`, as tabelas `solicitacao`, `solicitacao_item` e `alerta_solicitacao` e as migrações na faixa V300–V399. Os contratos publicados estão em [contratos.md](contratos.md): `SolicitacaoConsulta`, `TransicaoSolicitacao` e os eventos de criação, alerta, aceite e agendamento.
 
 ## Como explicar o fluxo
 
-1. A geradora preenche a solicitação: materiais, itens, local da coleta (CEP, mapa ou coordenadas). `SolicitacaoService.criar` grava a solicitação e os itens numa transação. Ponto inativo ou categoria incompatível é recusado sem gravação parcial.
+1. A geradora preenche a solicitação com os materiais, os itens e o local da coleta (por CEP, mapa ou coordenadas). `SolicitacaoService.criar` grava a solicitação e os itens numa transação. Ponto inativo ou categoria incompatível é recusado sem gravação parcial.
 2. Depois do commit, `RoteamentoListener` recebe `SolicitacaoCriadaEvent` (AFTER_COMMIT, transação própria). `FiltroRegiao` escolhe as coletoras homologadas cujo raio alcança o local, da mais perto para a mais longe; distância igual ao raio entra. Cada uma recebe um alerta. Sem nenhuma, a geradora vê "Nenhuma coletora apta na sua região".
 3. Quando uma coletora é aprovada depois, `AlertaAoHomologar` gera alertas retroativos das solicitações ABERTAS dentro do raio dela.
 4. A coletora alertada vê a oportunidade em `/coletora/oportunidades` e aceita. O aceite é um único `UPDATE ... WHERE id = :id AND status = 'ABERTA'`: retorna 1 para quem venceu e 0 para quem chegou depois. O banco garante que só uma coletora assume, sem trava na aplicação.
@@ -27,7 +27,7 @@ A geradora edita descrição e identificação dos itens somente enquanto a soli
 `./mvnw verify` executa, com PostgreSQL real:
 
 - `AceiteConcorrenteIT`: duas coletoras aceitam ao mesmo tempo e exatamente uma vence (T11).
-- `RegrasR1R2IT`: R1 (b ∧ h) → c verifica que toda coletora apta no raio é alertada. Os cenários negativos cobrem também a regra adicional de exclusão c → h; ela não decorre apenas da implicação R1. R2 (c ∧ d) → i verifica que a coletora alertada que aceita publica `SolicitacaoAceitaEvent` (i), gatilho do rastreio. O teste sem alerta verifica a pré-condição própria d → c, não a contrapositiva de R2. O segundo trecho, evento → ACEITA persistida no histórico, é verificado separadamente em `FluxoRastreioIT.eventosAutomaticosEntramNaLinhaDoTempoUmaVez`.
+- `RegrasR1R2IT`: o teste de R1, (b ∧ h) → c, verifica que toda coletora apta no raio recebe alerta. Os cenários negativos também cobrem a regra de exclusão c → h, que é uma regra a mais e não sai só da implicação R1. O teste de R2, (c ∧ d) → i, verifica que a coletora alertada que aceita publica `SolicitacaoAceitaEvent` (i), que dispara o rastreio. O teste sem alerta verifica a pré-condição d → c, e não a contrapositiva de R2. A segunda parte, em que o evento leva ao status ACEITA gravado no histórico, é verificada à parte em `FluxoRastreioIT.eventosAutomaticosEntramNaLinhaDoTempoUmaVez`.
 - `RoteamentoIT`, `FiltroRegiaoTest` e `AlertaAoHomologarTest`: raio, ordem por distância e alertas retroativos.
 - `SolicitacaoIT`, `OportunidadeIT`, `AgendamentoIT` e `FluxoPiIT`: criação, propriedade, oportunidades, agendamento e fluxo completo.
 - `TransicoesSolicitacaoTest` e `TransicaoSolicitacaoServiceTest`: máquina de estados.
@@ -35,7 +35,7 @@ A geradora edita descrição e identificação dos itens somente enquanto a soli
 
 ## Contribuição registrada
 
-Pull requests de autoria de Davi Fraga no repositório, com data de integração na `main` quando houver. Esta lista registra autoria no GitHub; não mede horas trabalhadas.
+Pull requests abertos por Davi Fraga no repositório, com a data de integração na `main` quando houver. A lista mostra a autoria no GitHub, e não as horas trabalhadas.
 
 | PR | Data | Entrega |
 | --- | --- | --- |
