@@ -23,6 +23,14 @@ Preservamos Java 21, Spring Boot 3.5.16, Thymeleaf e PostgreSQL 16. Homologaçã
 | RF09 / p.3 | Como usuário, quero navegar de forma simples e acessível. | CA09: rótulos e mensagens compreensíveis, navegação por teclado, apresentação em tela pequena e alternativa textual ao mapa; validação de acessibilidade registrada, sem alegação automática de conformidade. |
 | RF10 / decisão existente | Como coletora vencedora, quero aceitar, agendar, registrar retirada/destinação e concluir. | CA10: primeira coletora apta assume; transições inválidas recusadas; conclusão exige coleta, destinação e todas as mídias declaradas. |
 
+## Clareza do cadastro após o feedback de Design (02/12/2026)
+
+Uma solicitação reúne os equipamentos de uma mesma coleta. Cada linha de `SolicitacaoItem` identifica um equipamento ou grupo de equipamentos iguais; não é um cadastro de peças que compõem outro resíduo. Identificação é o nome/descrição do equipamento, e categoria é a classificação ampla já existente no sistema. Por exemplo: smartphones em Telefonia; tablets, impressoras, scanners e monitores em Informática. Esses exemplos não criam novos valores do enum ou novas tabelas.
+
+CA02/CA09 complementares: a tela inicia com um grupo e permite adicionar/remover grupos, até o limite técnico de 20, também por ações intermediárias sem JavaScript e sem persistência. Os cinco tipos do exemplo podem ocupar cinco linhas na mesma solicitação. Uma linha parcialmente preenchida é recusada e seus dados permanecem para correção; linhas totalmente vazias continuam ignoradas. Peso de cada grupo abrange todas as unidades dessa linha, não é peso por unidade. O peso total declarado da coleta permanece separado; esta revisão não introduz equivalência automática com a soma dos grupos.
+
+O diagrama de casos de uso separa identificar material, classificar material e solicitar descarte, ligados à geradora. Também separa cadastro/autenticação, aceite/agendamento, etapas do rastreio e decisões de homologação. Estar em elipses distintas não implica telas ou cadastros independentes; a ordem do fluxo é demonstrada por atividades/sequências e pré-condições.
+
 ## Regras de negócio
 
 - RN01: e-mail normalizado e CNPJ não podem duplicar; cadastro de ADMIN não é público.

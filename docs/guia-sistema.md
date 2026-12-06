@@ -12,7 +12,7 @@ Faça login com a conta criada. Os usuários dos seeds existem somente em ambien
 
 1. Abra **Pontos de coleta** (`/mapa`). Informe cidade e categoria; consulte local, horário e materiais aceitos. A consulta é textual e não exige mapa cartográfico.
 2. No ponto compatível, escolha **Registrar solicitação para este ponto**. Faça login como geradora se necessário; se a navegação não retomar a escolha, volte à consulta após autenticar.
-3. Confira ponto/categoria selecionados. Informe descrição, localização, peso estimado e os itens com identificação (ex.: “Notebook fictício”), categoria, quantidade e peso. Registre mídias apenas quando fizerem parte da massa fictícia preparada.
+3. Confira ponto/categoria selecionados. Em **Equipamentos para descarte**, informe um equipamento ou grupo de equipamentos iguais por linha. Use **Adicionar equipamento** para incluir outros grupos e **Remover** para retirar uma linha; essas ações também funcionam sem JavaScript e ainda não criam a solicitação. Exemplo: smartphone (Telefonia), tablet, impressora, scanner e monitor (Informática), cada um em sua linha. As linhas não são peças de outro resíduo. Informe categoria, quantidade de unidades e peso estimado de todas as unidades do grupo. Complete as informações da coleta, incluindo peso total estimado e localização. Registre mídias apenas quando fizerem parte da massa fictícia preparada.
 4. Envie. Um ponto indisponível ou incompatível deve provocar mensagem de rejeição, sem pedido parcial. Corrija o material ou volte à consulta.
 5. Na solicitação criada, confira situação e histórico. A escolha do ponto informa o destino; não significa que uma coletora já assumiu. O modelo B2B mantém roteamento para coletoras aptas no raio.
 

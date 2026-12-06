@@ -21,8 +21,8 @@ import java.util.List;
  */
 public class NovaSolicitacaoForm {
 
-  /** Linhas de item no formulário (P1: número fixo; as vazias são ignoradas). */
-  static final int LINHAS_DE_ITEM = 3;
+  /** Limite do formulário; cada linha representa um equipamento ou grupo do mesmo tipo. */
+  static final int MAX_EQUIPAMENTOS = 20;
 
   @Size(max = 1000, message = "Use no máximo 1000 caracteres.")
   private String descricao;
@@ -68,12 +68,12 @@ public class NovaSolicitacaoForm {
   @DecimalMax(value = "180", message = "Longitude entre -180 e 180.")
   private Double longitude;
 
-  @Valid private List<ItemForm> itens = new ArrayList<>();
+  @Size(min = 1, max = MAX_EQUIPAMENTOS, message = "Informe de 1 a 20 equipamentos ou grupos.")
+  @Valid
+  private List<ItemForm> itens = new ArrayList<>();
 
   public NovaSolicitacaoForm() {
-    for (int i = 0; i < LINHAS_DE_ITEM; i++) {
-      itens.add(new ItemForm());
-    }
+    itens.add(new ItemForm());
   }
 
   @AssertTrue(message = "Informe a quantidade de mídias (maior que zero).")
@@ -81,7 +81,7 @@ public class NovaSolicitacaoForm {
     return !contemMidias || (qtdMidias != null && qtdMidias > 0);
   }
 
-  @AssertTrue(message = "Informe pelo menos um item.")
+  @AssertTrue(message = "Informe pelo menos um equipamento ou grupo.")
   public boolean isItensPreenchidos() {
     return itens.stream().anyMatch(ItemForm::isPreenchido);
   }

@@ -1,0 +1,48 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam defaultFontSize 16
+skinparam packageStyle rectangle
+actor Visitante
+actor "Geradora autenticada" as Geradora
+rectangle "E-Waste — acesso e descarte" {
+  package "Acesso e consulta" as Acesso {
+    usecase "Cadastrar empresa" as Cadastro
+    usecase "Autenticar conta" as Autenticar
+    usecase "Consultar pontos\nde coleta" as Pontos
+  }
+  package "Solicitação da geradora" as Geracao {
+    usecase "Identificar material" as Identificar
+    usecase "Classificar material" as Classificar
+    usecase "Solicitar descarte" as Solicitar
+    usecase "Consultar histórico\npróprio" as Historico
+    usecase "Corrigir solicitação\naberta" as Editar
+    usecase "Baixar documentos\npróprios" as Documentos
+  }
+}
+' Restrições invisíveis organizam a página, sem representar relações UML.
+Cadastro -[hidden]down-> Autenticar
+Autenticar -[hidden]down-> Pontos
+Identificar -[hidden]down-> Classificar
+Classificar -[hidden]down-> Solicitar
+Solicitar -[hidden]down-> Historico
+Historico -[hidden]down-> Editar
+Editar -[hidden]down-> Documentos
+Visitante --> Cadastro
+Visitante --> Autenticar
+Visitante --> Pontos
+Geradora --> Pontos
+Geradora --> Identificar
+Geradora --> Classificar
+Geradora --> Solicitar
+Geradora --> Historico
+Geradora --> Editar
+Geradora --> Documentos
+legend bottom
+Identificação e classificação são preenchidas no formulário de descarte.
+Consulta de pontos: filtros por cidade e categoria; ponto ativo e compatível.
+Coleta no endereço sem ponto preservada.
+Correção em ABERTA: somente descrição e identificação, pela geradora dona.
+As associações não representam ordem de execução.
+endlegend
+@enduml

@@ -144,3 +144,28 @@ O navegador real concluiu **12/12** no [fluxo integrado](evidencias/design-homol
 A [reprodução anterior](evidencias/design-homologacao-20261126/reproducao-download-500.json) passou em nove casos e encontrou HTTP 500 no download fora da coletora dona. Após correção, os dois controllers devolvem404 vazio; dois testes específicos e o E2E final confirmam a negativa sem arquivo. Esse resultado inicial falho permanece histórico, sem ser apresentado como aprovação.
 
 Treze testes Node cobrem seis casos de configuração do ensaio e sete do seletor de localização: concorrência de CEP/geocoder, invalidação das coordenadas e alternativa manual em falha externa. Não equivalem a treze novos testes Java nem devem ser somados aos 345.
+
+## Feedback de Design aplicado em 02/12/2026
+
+Fonte da revisão: [imagem recebida do feedback](evidencias/feedback-design-20261202/feedback-professor.png), identificada na conversa como feedback do professor de Design. A aplicação das melhorias não equivale a aprovação posterior do professor.
+
+O diagrama geral agora tem 19 casos com uma ação por elipse. Identificar material, classificar material e solicitar descarte são três casos ligados à geradora. Os recortes [acesso/descarte](uml/casos-uso-descarte.png) e [coleta/homologação](uml/casos-uso-coleta-homologacao.png) complementam a visão geral para leitura no PDF; associações e pré-condições não são tratadas como setas de execução.
+
+Na tela, dados da solicitação e equipamentos para descarte têm nomes distintos. Cada linha corresponde a um equipamento ou grupo de equipamentos iguais, não peças de outro resíduo. O formulário inicia com uma linha e permite até 20, com ações de adicionar/remover também sem JavaScript. Peso da linha abrange todas as suas unidades; total da coleta continua sendo uma estimativa separada.
+
+| Critério / cenário | Resultado observado |
+| --- | --- |
+| CA02/CA03: smartphones, tablets, impressoras, scanners e monitores | Cinco grupos criados na mesma solicitação e exibidos no detalhe, com identificação, categoria, quantidade e peso; dados fictícios. |
+| CA02/CA09: remover linha intermediária | As demais identificações permaneceram; nomes e IDs foram reindexados sem duplicação. |
+| CA02/CA09: quinta linha incompleta | Envio ao servidor recusado; cinco linhas e valores preservados; mensagem associada ao fieldset do grupo. Nenhuma nova solicitação gravada. |
+| CA09: uso sem JavaScript | Adicionar e remover por POST preservaram dados; as ações intermediárias não persistiram solicitações. |
+| Limite técnico: 20 linhas | Botão de adicionar desabilitado no limite; POST com índice 20 recusado com HTTP 400 antes de persistir. |
+| CA09: Enter em campo textual | Regressão encontrada na revisão: removia a primeira linha. O ensaio falhou com e sem JS; após correção, ambos preservaram os dois grupos. Criar é o primeiro submit real, e auxiliares viram type=button com JS. |
+| CA09: teclado, largura e automação | Adição via teclado moveu foco para o novo grupo; 390 px sem rolagem horizontal; axe sem violações automáticas no formulário dinâmico. Isso não é declaração de conformidade completa. |
+| CA09: zoom nativo 200% | Chromium confirmou fator 2 em cadastro de geradora/coletora, login e nova solicitação; nenhum controle fora da largura ou rolagem horizontal nesses recortes. |
+
+TDD: a primeira rodada MVC falhou nos quatro comportamentos esperados (uma linha inicial, adicionar, remover e rejeitar índice excessivo). A rodada específica final aprovou 29 testes MVC. O ensaio real de navegador aprovou nove verificações, além de dois casos da regressão de Enter e quatro de zoom nativo. Esses números não são somados ao total Java. Evidências novas em [feedback-design-20261202](evidencias/feedback-design-20261202/browser.json), [Enter antes](evidencias/feedback-design-20261202/enter-antes.json), [Enter depois](evidencias/feedback-design-20261202/enter-depois.json), [axe](evidencias/feedback-design-20261202/axe.json) e [zoom](evidencias/feedback-design-20261202/zoom-nativo.json). Os históricos anteriores foram preservados.
+
+Ambiente local descartável: perfil dev, PostgreSQL 16 em 127.0.0.1:15438 e aplicação em 127.0.0.1:18088; nenhum banco comum ou dado pessoal real foi utilizado. Leitor de tela real, VPS, dois computadores e submissão permanecem fora da comprovação desta rodada. Somente o PDF de Design é regenerado para refletir as fontes e imagens alteradas.
+
+Rodada final desta revisão: `.\mvnw.cmd -B verify spotless:check` aprovado com **271 testes unitários + 99 de integração = 370**, sem falhas, erros ou ignorados. Os 29 MVC específicos já integram o total Java. Contagens lidas dos XML Surefire/Failsafe em [verificacao.json](evidencias/feedback-design-20261202/verificacao.json).

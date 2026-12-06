@@ -1,0 +1,18 @@
+[
+  {
+    "javaScriptEnabled": true,
+    "count": 1,
+    "values": [
+      "Segundo grupo"
+    ],
+    "passed": false
+  },
+  {
+    "javaScriptEnabled": false,
+    "count": 1,
+    "values": [
+      "Segundo grupo"
+    ],
+    "passed": false
+  }
+]

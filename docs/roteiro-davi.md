@@ -21,7 +21,7 @@ Conforme o [roteiro individual](testes.md#roteiro-individual): uma história, a 
 **Principal: RF10 / CA10, aceite da coleta.**
 
 1. História: a primeira coletora apta assume a coleta; as demais são recusadas ([requisitos.md](requisitos.md)).
-2. UML: caso de uso "Aceitar e agendar coleta" (`docs/uml/casos-uso.puml`) e a atividade "Coletora apta aceita e agenda" (`docs/uml/atividades.puml`).
+2. UML: casos de uso separados "Aceitar coleta" e "Agendar coleta" (`docs/uml/casos-uso.puml`) e a atividade "Coletora apta aceita e agenda" (`docs/uml/atividades.puml`).
 3. Implementação: `OportunidadeController` → `AceiteService` → `SolicitacaoRepository.aceitarSeAberta`.
 4. Decisão: o aceite é um único `UPDATE solicitacao SET status = 'ACEITA', coletora_id = :coletoraId ... WHERE id = :id AND status = 'ABERTA'`. O banco só deixa uma das atualizações encontrar a linha ainda ABERTA: quem recebe 1 venceu, quem recebe 0 chegou depois. Uma leitura seguida de gravação na aplicação deixaria duas coletoras lerem ABERTA ao mesmo tempo.
 5. Teste: `AceiteConcorrenteIT.duasColetorasAoMesmoTempoExatamenteUmaVence` (T11), com PostgreSQL real.
